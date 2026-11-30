@@ -192,6 +192,12 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 .ad[hidden] { display: none; }
 .ad .adl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #c9a593; }
 .ad ins { display: block; width: 100%; min-height: 100px; }
+.teaser { width: 100%; background: var(--crema); color: var(--tinta); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 14px 30px rgba(0,0,0,.35); transform: rotate(-1.5deg); }
+.teaser[hidden] { display: none; }
+.teaser .k { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #8a5a4e; }
+.teaser .who { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.1; }
+.teaser .pct { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1; color: var(--si); }
+.linkbtn { border: 0; background: none; color: #f3dcc6; font-weight: 800; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .card.anim, .bar i { transition: none; } }
 </style>
@@ -213,6 +219,18 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
       <button class="big" type="submit" style="padding:14px 18px" data-i18n="entra"></button>
     </form>
     <p class="err" id="eCodi" role="status"></p>
+  </section>
+
+  <!-- Invitació: qui arriba des d'un resultat compartit -->
+  <section class="screen center" id="s-convit">
+    <div class="plates" aria-hidden="true"><span id="cvEmoji">🍷</span></div>
+    <p class="small" id="cvEnded"></p>
+    <h2 style="font-size:30px" id="cvPlayed"></h2>
+    <div class="teaser" id="cvTeaser"></div>
+    <p class="tag" data-i18n="cvq"></p>
+    <p class="small" data-i18n="intro"></p>
+    <button class="big" id="bConvit" data-i18n="cvcrea"></button>
+    <button class="linkbtn" id="bCvCodi" data-i18n="cvcode"></button>
   </section>
 
   <!-- Triar joc -->
@@ -467,7 +485,7 @@ const I18N = {
     debates: (a, b) => `${a} a favor i ${b} en contra. Debat obert!`, frees: p => `Qui menys coincideix amb la resta: ${p}% de mitjana.`,
     map2: "Calen almenys dues persones per dibuixar el mapa.", mapal: "Mapa de la taula: com més a prop, més coincidiu", mappal: n => `Coincidències amb ${n}`,
     mapleg: yo => `Com més a prop surten dues persones, més coincideixen. Les línies verdes uneixen les parelles de més del 70%.${yo ? " Tu ets el punt groc." : ""} Toca algú per veure en què coincidiu.`,
-    ad: "Publicitat"
+    ad: "Publicitat", cvplayed: d => `Una taula ha jugat a «${d}»`, cvq: "I a la teva taula, qui s'assembla a qui?", cvcrea: "Crea la vostra partida", cvcode: "Tinc un codi per entrar", cvended: "Aquesta partida ja s'ha acabat."
   },
   es: {
     tag: "El juego de sobremesa para descubrir quién se parece a quién.",
@@ -508,7 +526,7 @@ const I18N = {
     debates: (a, b) => `${a} a favor y ${b} en contra. ¡Debate abierto!`, frees: p => `Quien menos coincide con el resto: ${p}% de media.`,
     map2: "Hacen falta al menos dos personas para dibujar el mapa.", mapal: "Mapa de la mesa: cuanto más cerca, más coincidís", mappal: n => `Coincidencias con ${n}`,
     mapleg: yo => `Cuanto más cerca salen dos personas, más coinciden. Las líneas verdes unen las parejas de más del 70%.${yo ? " Tú eres el punto amarillo." : ""} Toca a alguien para ver en qué coincidís.`,
-    ad: "Publicidad"
+    ad: "Publicidad", cvplayed: d => `Una mesa ha jugado a «${d}»`, cvq: "Y en tu mesa, ¿quién se parece a quién?", cvcrea: "Cread vuestra partida", cvcode: "Tengo un código para entrar", cvended: "Esta partida ya ha terminado."
   },
   en: {
     tag: "The after-dinner game that shows who's most alike.",
@@ -549,7 +567,7 @@ const I18N = {
     debates: (a, b) => `${a} for and ${b} against. Let the debate begin!`, frees: p => `Matches the others least: ${p}% on average.`,
     map2: "You need at least two people to draw the map.", mapal: "Table map: the closer, the more alike", mappal: n => `What you share with ${n}`,
     mapleg: yo => `The closer two people are, the more they agree. Green lines join pairs above 70%.${yo ? " You're the yellow dot." : ""} Tap someone to see what you share.`,
-    ad: "Advertisement"
+    ad: "Advertisement", cvplayed: d => `A table just played “${d}”`, cvq: "And at your table, who's most alike?", cvcrea: "Start your own game", cvcode: "I have a code to join", cvended: "This game has already finished."
   }
 };
 const LANGS = ["ca", "es", "en"];
@@ -557,6 +575,7 @@ function pickLang() {
   const h = location.hash.slice(1).toLowerCase();
   if (LANGS.includes(h)) { try { localStorage.setItem("afins-lang", h); } catch (e) {} history.replaceState(null, "", location.pathname); return h; }
   try { const s = localStorage.getItem("afins-lang"); if (LANGS.includes(s)) return s; } catch (e) {}
+  if (h.includes("=")) { const l = new URLSearchParams(h).get("l"); if (LANGS.includes(l)) return l; }
   for (const l of (navigator.languages || [navigator.language || ""])) {
     const b = String(l).toLowerCase().slice(0, 2);
     if (b === "ca") return "ca";
@@ -636,11 +655,12 @@ const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = { codi: null, deck: "nadal", me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [] };
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+let CV = null; // invitació des d'un enllaç compartit
 
 function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id);
   const s = $(id); s.scrollTop = 0;
-  $("langs").hidden = !["s-inici", "s-tria", "s-nom", "s-sala"].includes(id);
+  $("langs").hidden = !["s-inici", "s-tria", "s-nom", "s-sala", "s-convit"].includes(id);
 }
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
 function saveMe() { try { localStorage.setItem("afins-" + S.codi, JSON.stringify({ id: S.me.id, nom: S.me.nom, host: S.host })); } catch (e) {} }
@@ -736,8 +756,20 @@ async function entraCodi(c) {
   if (!db) { $("eCodi").textContent = t("enet"); show("s-inici"); return; }
   const snap = await salaRef(c).get().catch(() => null);
   if (!snap || !snap.exists) { $("eCodi").textContent = t("enogame", c); show("s-inici"); return; }
-  S.codi = c; S.host = false;
   const prev = loadMe(c);
+  if (!prev && snap.data().estat === "resultats") {
+    // partida tancada i qui entra no hi va jugar: li ensenyem què va sortir i el convidem a fer-ne una
+    let R = null;
+    try {
+      const q = await salaRef(c).collection("jugadors").get(), js = [];
+      q.forEach(d => js.push({ id: d.id, ...d.data() }));
+      const keep = [S.sala, S.jugadors]; S.sala = snap.data(); S.jugadors = js; R = calc(); [S.sala, S.jugadors] = keep;
+    } catch (e) {}
+    const top = R && R.pairs[0];
+    history.replaceState(null, "", location.pathname);
+    return convit({ deck: snap.data().deck, a: top && top.a.nom, b: top && top.b.nom, p: top && top.pct, ended: true });
+  }
+  S.codi = c; S.host = false;
   if (prev) { S.me = { id: prev.id, nom: prev.nom }; S.host = !!prev.host; return obre(); }
   $("nomInfo").textContent = t("nameinfo");
   show("s-nom");
@@ -1018,9 +1050,15 @@ async function imatgeResultats() {
   x.fillText(t("playat"), W / 2, H - 70);
   return new Promise(res => c.toBlob(b => res(b), "image/png"));
 }
+function linkConvit(top) {
+  const q = new URLSearchParams({ v: S.sala.deck });
+  if (top) { q.set("a", top.a.nom); q.set("b", top.b.nom); q.set("p", top.pct); }
+  q.set("l", LANG);
+  return `${SITE}/#${q.toString()}`;
+}
 $("bShare").onclick = async () => {
   const R = calc(), top = R.pairs[0];
-  const text = (top ? t("sharetxt", top.a.nom, top.b.nom, top.pct) : "") + `${t("playit")}: ${SITE}`;
+  const text = (top ? t("sharetxt", top.a.nom, top.b.nom, top.pct) : "") + `${t("playit")}: ${linkConvit(top)}`;
   $("shMsg").textContent = t("preparing");
   let blob = null;
   try { blob = await imatgeResultats(); } catch (e) {}
@@ -1176,6 +1214,7 @@ function applyLang() {
   $("nomInfo").textContent = S.host && !S.codi ? t("namehost") : t("nameinfo");
   ["eCodi", "eTria", "eNom"].forEach(k => $(k).textContent = "");
   document.querySelectorAll(".ad .adl").forEach(e => e.textContent = t("ad"));
+  drawConvit();
   if (S.sala && S.me) render();
 }
 document.querySelectorAll("#langs button").forEach(b => b.onclick = () => {
@@ -1184,9 +1223,38 @@ document.querySelectorAll("#langs button").forEach(b => b.onclick = () => {
 });
 applyLang();
 
+/* ------------------ Invitació ------------------ */
+function convit(o) {
+  CV = { ...o, deck: DECKS[o.deck] ? o.deck : "tot" };
+  drawConvit(); show("s-convit");
+}
+function drawConvit() {
+  if (!CV) return;
+  $("cvEmoji").textContent = DECKS[CV.deck].e;
+  $("cvEnded").textContent = CV.ended ? t("cvended") : "";
+  $("cvEnded").hidden = !CV.ended;
+  $("cvPlayed").textContent = t("cvplayed", deckNom(CV.deck));
+  const ok = CV.a && CV.b && CV.p !== undefined && CV.p !== null && !isNaN(+CV.p);
+  $("cvTeaser").hidden = !ok;
+  if (ok) $("cvTeaser").innerHTML = `<span class="k">${t("twins")}</span><span class="who">${esc(String(CV.a).slice(0, 16))} & ${esc(String(CV.b).slice(0, 16))}</span><span class="pct">${Math.max(0, Math.min(100, Math.round(+CV.p)))}%</span>`;
+}
+$("bConvit").onclick = () => {
+  S.deck = CV ? CV.deck : S.deck; drawDecks();
+  $("own").classList.toggle("on", S.deck === "propies");
+  history.replaceState(null, "", location.pathname);
+  show("s-tria");
+  const sel = document.querySelector(`.deck[data-k="${S.deck}"]`); if (sel) sel.scrollIntoView({ block: "center" });
+};
+$("bCvCodi").onclick = () => { history.replaceState(null, "", location.pathname); show("s-inici"); setTimeout(() => $("iCodi").focus(), 50); };
+
 /* ------------------ Arrencada ------------------ */
-const h = location.hash.slice(1).toUpperCase();
-if (/^[A-Z]{4}$/.test(h)) entraCodi(h); else show("s-inici");
+const hraw = location.hash.slice(1), h = hraw.toUpperCase();
+if (/^[A-Z]{4}$/.test(h)) entraCodi(h);
+else if (hraw.includes("=")) {
+  const q = new URLSearchParams(hraw);
+  if (q.get("v")) convit({ deck: q.get("v"), a: q.get("a"), b: q.get("b"), p: q.get("p") });
+  else show("s-inici");
+} else show("s-inici");
 </script>
 </body>
 </html>
