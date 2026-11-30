@@ -7,8 +7,17 @@
 <meta name="description" content="El joc de sobretaula per descobrir qui s'assembla a qui. Cadascú llisca al seu mòbil i al final surten les ànimes bessones de la taula.">
 <meta name="theme-color" content="#3a1420">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233a1420%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22>🍷</text></svg>">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ca_ES">
+<meta property="og:url" content="https://afins-joc.github.io/">
 <meta property="og:title" content="Afins · El joc de sobretaula">
 <meta property="og:description" content="Cadascú llisca al seu mòbil i al final surten les ànimes bessones de la taula.">
+<meta property="og:image" content="https://afins-joc.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Afins: targetes de m'agrada o no, i les ànimes bessones de la taula">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -138,6 +147,32 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 .mapa text { font-family: var(--body); font-weight: 800; font-size: 13px; fill: var(--tinta); }
 .mapa .lbl-bg { fill: var(--crema); opacity: .85; }
 .llegenda { font-size: 13.5px; font-weight: 700; color: #f3dcc6; margin: 0; text-align: center; line-height: 1.45; }
+/* tocar per veure el detall d'una parella */
+[data-pair] { cursor: pointer; }
+.row[data-pair], .pair[data-pair] { border-radius: 12px; margin: -4px -6px; padding: 4px 6px; transition: background .15s; }
+.row[data-pair]:hover, .pair[data-pair]:hover { background: var(--crema-2); }
+.tap-hint { font-size: 12.5px; font-weight: 700; color: #8a5a4e; margin: 0; }
+.veil { position: fixed; inset: 0; background: rgba(20,6,10,.6); z-index: 8; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.veil.on { opacity: 1; pointer-events: auto; }
+.psheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; max-width: 480px; margin: 0 auto; max-height: 82%; overflow-y: auto; background: var(--crema); color: var(--tinta); border-radius: 26px 26px 0 0; padding: 18px 18px 22px; transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.85,.25,1); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -12px 40px rgba(0,0,0,.45); }
+.psheet.on { transform: none; }
+.psheet .ttl { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.psheet .ttl b { font-family: var(--display); font-size: 26px; line-height: 1.1; }
+.psheet .ttl span { font-family: var(--display); font-weight: 800; font-size: 34px; color: var(--si); }
+.psheet h4 { margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #8a5a4e; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--crema-2); border-radius: 99px; padding: 6px 11px; font-weight: 800; font-size: 14px; }
+.clash { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 10px; align-items: center; font-size: 14.5px; font-weight: 700; }
+.clash .y { color: var(--si); font-weight: 800; white-space: nowrap; }
+.clash .n { color: var(--no); font-weight: 800; white-space: nowrap; }
+.psheet .close { border: 0; background: var(--tinta); color: var(--crema); border-radius: 14px; padding: 13px; font-weight: 800; font-size: 16px; }
+.shareres { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; padding: 14px; font-weight: 800; font-size: 16px; background: var(--mostassa); color: var(--tinta); box-shadow: 0 4px 0 #a8741c; }
+.shmsg { text-align: center; font-size: 13.5px; font-weight: 700; color: #f3dcc6; min-height: 1em; margin: 0; }
+.own { display: none; flex-direction: column; gap: 8px; background: rgba(251,241,225,.08); border: 1px solid rgba(251,241,225,.18); border-radius: 18px; padding: 12px; }
+.own.on { display: flex; }
+.own label { font-weight: 800; font-size: 14px; }
+.own textarea { min-height: 190px; resize: vertical; border: 0; border-radius: 12px; padding: 12px; font: inherit; font-weight: 700; font-size: 16px; line-height: 1.5; background: var(--crema); color: var(--tinta); }
+.own small { font-size: 13px; color: #e2c3b4; font-weight: 700; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 @media (prefers-reduced-motion: reduce) { .card.anim, .bar i { transition: none; } }
 </style>
@@ -164,6 +199,12 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
   <section class="screen" id="s-tria">
     <h2 style="font-size:32px">Tria les targetes</h2>
     <div class="decks" id="decks"></div>
+    <div class="own" id="own">
+      <label for="ownText">Escriu un concepte per línia</label>
+      <textarea id="ownText" placeholder="🍕 La pizza del dissabte&#10;🏖️ Les vacances a Salou&#10;🎤 El karaoke de la Marta&#10;..."></textarea>
+      <small id="ownInfo">De 8 a 30 línies. Si vols, comença cada línia amb un emoji.</small>
+    </div>
+    <p class="err" id="eTria" role="status"></p>
     <button class="big" id="bTria">Continua</button>
     <button class="ghost" data-go="s-inici">Enrere</button>
   </section>
@@ -227,8 +268,12 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
     <div id="resTu" style="display:flex;flex-direction:column;gap:12px"></div>
     <div id="resMapa" style="display:none;flex-direction:column;gap:12px"></div>
     <div id="resTaula" style="display:none;flex-direction:column;gap:12px"></div>
+    <button class="shareres" id="bShare">📤 Comparteix els resultats</button>
+    <p class="shmsg" id="shMsg" role="status"></p>
     <button class="ghost" id="bNova">Nova partida</button>
   </section>
+  <div class="veil" id="veil"></div>
+  <div class="psheet" id="psheet" role="dialog" aria-modal="true" aria-labelledby="psTitle"></div>
 </div>
 
 <script src="qrcode.js"></script>
@@ -329,10 +374,13 @@ DECKS.feina = { nom: "Sopar d'empresa", e: "💼", d: "Per riure una estona amb 
   ["El grup de WhatsApp de la feina", "💬"], ["Les sigles i l'argot de la feina", "🔤"], ["Les pissarres plenes de fletxes", "🖊️"], ["La intel·ligència artificial", "🤖"], ["Els horaris flexibles", "🕰️"],
   ["La jornada intensiva d'estiu", "☀️"], ["Els aniversaris a l'oficina", "🎂"], ["Portar carmanyola", "🥡"], ["Els uniformes", "👔"], ["Els dinars de feina", "🍝"]
 ] };
+DECKS.propies = { nom: "Fes-te-les tu", e: "✍️", d: "Escriviu les vostres targetes: bromes de la colla, plans, gent...", cartes: [], propi: true };
 DECKS.barreja = { nom: "Barreja", e: "🥗", d: "Una mica de cada tema, per a qui no es decideix", cartes: [] };
 Object.values(DECKS).forEach(d => { if (d.cartes.length) d.d += ` · ${d.cartes.length} targetes`; });
-{ const ord = ["nadal", "feina", "tot", "musica", "taula", "lleure", "barreja"], o = {}; ord.forEach(k => o[k] = DECKS[k]); Object.keys(DECKS).forEach(k => delete DECKS[k]); Object.assign(DECKS, o); }
+{ const ord = ["nadal", "feina", "tot", "musica", "taula", "lleure", "barreja", "propies"], o = {}; ord.forEach(k => o[k] = DECKS[k]); Object.keys(DECKS).forEach(k => delete DECKS[k]); Object.assign(DECKS, o); }
 DECKS.barreja.d += ` · ${Object.values(DECKS).reduce((s, d) => s + d.cartes.length, 0)} targetes`;
+const EMOJI_START = /^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*(.+)$/u;
+function propiaOf(raw) { const m = String(raw).match(EMOJI_START); return m ? { em: m[1], nm: m[2] } : { em: "💬", nm: String(raw) }; }
 
 const COLORS = ["#f7c9a8", "#c9e2bf", "#f4d58d", "#cfd8f2", "#f2c2c9", "#d9cbea", "#bfe3dd", "#f6d1b0"];
 
@@ -367,13 +415,14 @@ function linkSala(c) { return location.origin + location.pathname + "#" + c; }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function cartaOf(ref) {
   const [k, i] = typeof ref === "number" ? [S.sala.deck, ref] : String(ref).split(":");
+  if (k === "p") { const c = propiaOf((S.sala.propies || [])[+i] || "?"); return { ...c, ct: "Fetes per la colla" }; }
   const d = DECKS[k] || DECKS.tot, c = d.cartes[+i] || ["?", "❔"];
   return { nm: c[0], em: c[1], ct: d.nom };
 }
 // tria 20 targetes evitant les que aquest mòbil ja ha fet sortir en partides anteriors
 function triaCartes(deck) {
   const pool = deck === "barreja"
-    ? Object.entries(DECKS).filter(([k]) => k !== "barreja").flatMap(([k, d]) => d.cartes.map((_, i) => `${k}:${i}`))
+    ? Object.entries(DECKS).filter(([k]) => k !== "barreja" && k !== "propies").flatMap(([k, d]) => d.cartes.map((_, i) => `${k}:${i}`))
     : DECKS[deck].cartes.map((_, i) => `${deck}:${i}`);
   let vistes = [];
   try { vistes = JSON.parse(localStorage.getItem("afins-vistes") || "[]"); } catch (e) {}
@@ -386,9 +435,25 @@ function triaCartes(deck) {
 
 /* ------------------ Inici ------------------ */
 $("decks").innerHTML = Object.entries(DECKS).map(([k, d]) => `<button class="deck" data-k="${k}" aria-pressed="${k === S.deck}"><span class="e" aria-hidden="true">${d.e}</span><span><b>${d.nom}</b><small>${d.d}</small></span></button>`).join("");
-document.querySelectorAll(".deck").forEach(b => b.onclick = () => { S.deck = b.dataset.k; document.querySelectorAll(".deck").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+document.querySelectorAll(".deck").forEach(b => b.onclick = () => {
+  S.deck = b.dataset.k; document.querySelectorAll(".deck").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("own").classList.toggle("on", S.deck === "propies"); $("eTria").textContent = "";
+  if (S.deck === "propies") setTimeout(() => $("ownText").focus(), 50);
+});
+try { $("ownText").value = localStorage.getItem("afins-propies") || ""; } catch (e) {}
+function llegeixPropies() {
+  const seen = new Set();
+  return $("ownText").value.split("\n").map(l => l.trim().replace(/\s+/g, " ").slice(0, 40)).filter(l => l && !seen.has(l.toLowerCase()) && seen.add(l.toLowerCase())).slice(0, 30);
+}
+$("ownText").addEventListener("input", () => { const n = llegeixPropies().length; $("ownInfo").textContent = n < 8 ? `${n} de 8 com a mínim. Si vols, comença cada línia amb un emoji.` : `${n} targetes${n > 20 ? ": a cada partida en sortiran 20" : ""}.`; });
 $("bCrea").onclick = () => show("s-tria");
-$("bTria").onclick = () => { S.host = true; S.codi = null; $("nomInfo").textContent = "Ets qui obre la partida: tu decidiràs quan comença."; show("s-nom"); };
+$("bTria").onclick = () => {
+  if (S.deck === "propies") {
+    const l = llegeixPropies();
+    if (l.length < 8) { $("eTria").textContent = "Calen almenys 8 targetes diferents, una per línia."; $("ownText").focus(); return; }
+    S.propies = l; try { localStorage.setItem("afins-propies", $("ownText").value); } catch (e) {}
+  }
+  S.host = true; S.codi = null; $("nomInfo").textContent = "Ets qui obre la partida: tu decidiràs quan comença."; show("s-nom"); };
 
 $("fCodi").addEventListener("submit", async e => {
   e.preventDefault();
@@ -417,12 +482,14 @@ $("fNom").addEventListener("submit", async e => {
   try { localStorage.setItem("afins-nom", nom); } catch (e) {}
   if (S.host && !S.codi) {
     // crea la sala amb un codi lliure
-    const cartes = triaCartes(S.deck);
+    const cartes = S.deck === "propies" ? shuffle(S.propies.map((_, i) => "p:" + i)).slice(0, 20) : triaCartes(S.deck);
+    const doc = { deck: S.deck, cartes, estat: "espera", creada: TS() };
+    if (S.deck === "propies") doc.propies = S.propies;
     for (let k = 0; k < 6; k++) {
       const c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
       const ex = await salaRef(c).get().catch(() => null);
       if (ex && !ex.exists) {
-        try { await salaRef(c).set({ deck: S.deck, cartes, estat: "espera", creada: TS() }); S.codi = c; break; }
+        try { await salaRef(c).set(doc); S.codi = c; break; }
         catch (err) { /* codi ocupat entre mig: prova'n un altre */ }
       }
     }
@@ -603,7 +670,100 @@ function calc() {
   return { P, pairs, fav, odi, div, lliure };
 }
 const nomCarta = idx => cartaOf(S.sala.cartes[idx]);
-function shared(likes) { return likes.slice(0, 3).map(i => { const c = nomCarta(i); return `${c.em} ${esc(c.nm.toLowerCase())}`; }).join(", "); }
+function shared(likes) { return likes.slice(0, 3).map(i => { const c = nomCarta(i); return `${c.em} ${esc(c.nm.charAt(0).toLowerCase() + c.nm.slice(1))}`; }).join(", "); }
+
+/* Detall d'una parella: en què coincideixen i en què xoquen */
+function detallParella(idA, idB) {
+  const a = S.jugadors.find(j => j.id === idA), b = S.jugadors.find(j => j.id === idB);
+  if (!a || !b) return;
+  const s = sim(a, b), si = [], no = [], xoc = [];
+  for (let i = 0; i < Math.min(a.resp.length, b.resp.length); i++) {
+    const x = a.resp[i], y = b.resp[i];
+    if (x === "1" && y === "1") si.push(i); else if (x === "0" && y === "0") no.push(i);
+    else if ((x === "1" && y === "0") || (x === "0" && y === "1")) xoc.push([i, x]);
+  }
+  const nA = a.id === S.me.id ? "Tu" : a.nom, nB = b.id === S.me.id ? "tu" : b.nom, nB2 = b.id === S.me.id ? "Tu" : b.nom;
+  const chip = i => { const c = nomCarta(i); return `<span class="chip">${c.em} ${esc(c.nm)}</span>`; };
+  let h = `<div class="ttl"><b id="psTitle">${esc(nA)} i ${esc(nB)}</b><span>${s.pct}%</span></div>`;
+  h += `<h4>Us agrada a tots dos (${si.length})</h4><div class="chips">${si.map(chip).join("") || "<span class='why'>Res de res!</span>"}</div>`;
+  if (no.length) h += `<h4>No us agrada a cap dels dos (${no.length})</h4><div class="chips">${no.map(chip).join("")}</div>`;
+  h += `<h4>Aquí xoqueu (${xoc.length})</h4>`;
+  h += xoc.length ? `<div class="clash">${xoc.map(([i, x]) => { const c = nomCarta(i);
+    return `<span>${c.em} ${esc(c.nm)}</span><span class="${x === "1" ? "y" : "n"}">${x === "1" ? "♥" : "✕"} ${esc(nA)}</span><span class="${x === "1" ? "n" : "y"}">${x === "1" ? "✕" : "♥"} ${esc(nB2)}</span>`; }).join("")}</div>`
+    : `<p class="why">Cap discrepància. Sospitós…</p>`;
+  h += `<button class="close" id="psClose">Tanca</button>`;
+  $("psheet").innerHTML = h; $("psheet").scrollTop = 0;
+  $("psheet").classList.add("on"); $("veil").classList.add("on");
+  $("psClose").onclick = tancaParella; $("psClose").focus({ preventScroll: true });
+}
+function tancaParella() { $("psheet").classList.remove("on"); $("veil").classList.remove("on"); }
+$("veil").onclick = tancaParella;
+document.addEventListener("keydown", e => { if (e.key === "Escape") tancaParella(); });
+$("s-res").addEventListener("click", e => { const el = e.target.closest("[data-pair]"); if (el) { const [x, y] = el.dataset.pair.split("|"); detallParella(x, y); } });
+
+/* Imatge dels resultats per enviar al grup */
+const SITE = "https://afins-joc.github.io";
+async function imatgeResultats() {
+  const R = calc(), W = 1080, H = 1350, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  try { await Promise.all([document.fonts.load('800 80px "Bricolage Grotesque"'), document.fonts.load('800 30px "Nunito"'), document.fonts.load('700 30px "Nunito"')]); } catch (e) {}
+  const D = '"Bricolage Grotesque", system-ui, sans-serif', B = '"Nunito", system-ui, sans-serif';
+  // fons: estovalles de quadres
+  const g = x.createRadialGradient(W / 2, 0, 50, W / 2, H * .3, H); g.addColorStop(0, "#6b2537"); g.addColorStop(1, "#3a1420");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "rgba(251,241,225,.05)";
+  for (let i = 0; i < W; i += 66) x.fillRect(i, 0, 33, H);
+  for (let j = 0; j < H; j += 66) x.fillRect(0, j, W, 33);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  const fit = (t, max, font) => { x.font = font; if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; };
+  // capçalera
+  x.fillStyle = "#fbf1e1"; x.font = `800 150px ${D}`; x.textAlign = "left"; x.textBaseline = "alphabetic";
+  x.fillText("Afins", 80, 210); const wA = x.measureText("Afins").width; x.fillStyle = "#f2b84b"; x.fillText(".", 80 + wA, 210);
+  x.fillStyle = "#f3dcc6"; x.font = `700 36px ${B}`;
+  x.fillText(fit(`${DECKS[S.sala.deck] ? DECKS[S.sala.deck].nom : "Partida"} · ${R.P.length} a taula`, 900, `700 36px ${B}`), 84, 270);
+  let y = 320;
+  const bloc = (titol, files, col) => {
+    const h = 88 + files.length * 82;
+    x.fillStyle = "#fbf1e1"; rr(70, y, W - 140, h, 34); x.fill();
+    x.fillStyle = "#8a5a4e"; x.font = `800 28px ${B}`; x.fillText(titol.toUpperCase(), 110, y + 58);
+    files.forEach((f, k) => {
+      const yy = y + 130 + k * 82;
+      x.fillStyle = "#2b1418"; x.font = `800 48px ${D}`; x.textAlign = "left"; x.fillText(fit(f[0], 640, `800 48px ${D}`), 110, yy);
+      if (f[1]) { x.fillStyle = col; x.font = `800 60px ${D}`; x.textAlign = "right"; x.fillText(f[1], W - 110, yy + 4); x.textAlign = "left"; }
+    });
+    y += h + 28;
+  };
+  if (R.pairs.length) {
+    bloc("Ànimes bessones", R.pairs.slice(0, 3).map(p => [`${p.a.nom} & ${p.b.nom}`, `${p.pct}%`]), "#5f9a5b");
+    if (R.pairs.length > 1) { const l = R.pairs[R.pairs.length - 1]; bloc("Polos oposats", [[`${l.a.nom} & ${l.b.nom}`, `${l.pct}%`]], "#d9573f"); }
+  }
+  if (R.div && y < H - 300) { const cc = nomCarta(R.div.i); bloc("La gran discussió", [[`${cc.em} ${cc.nm}`, `${R.div.si}–${R.div.no}`]], "#8a5a4e"); }
+  if (R.fav && y < H - 300) { const cc = nomCarta(R.fav.i); bloc(R.fav.si === R.fav.n ? "A tothom li agrada" : "El que més agrada", [[`${cc.em} ${cc.nm}`, `${R.fav.si}/${R.fav.n}`]], "#5f9a5b"); }
+  if (R.lliure && y < H - 300) bloc("Esperit lliure", [[R.lliure.p.nom, `${Math.round(R.lliure.avg)}%`]], "#8a5a4e");
+  // peu
+  x.fillStyle = "#f2b84b"; x.font = `800 40px ${B}`; x.textAlign = "center";
+  x.fillText("Juga-hi a afins-joc.github.io", W / 2, H - 70);
+  return new Promise(res => c.toBlob(b => res(b), "image/png"));
+}
+$("bShare").onclick = async () => {
+  const R = calc(), top = R.pairs[0];
+  const text = (top ? `🍷 Ànimes bessones: ${top.a.nom} i ${top.b.nom} (${top.pct}%)\n` : "") + `Juga-hi: ${SITE}`;
+  $("shMsg").textContent = "Preparant la imatge…";
+  let blob = null;
+  try { blob = await imatgeResultats(); } catch (e) {}
+  try {
+    if (blob) {
+      const file = new File([blob], "afins-resultats.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); $("shMsg").textContent = ""; return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "afins-resultats.png"; document.body.appendChild(a); a.click(); a.remove();
+      $("shMsg").textContent = "Imatge desada: ara ja la pots enviar al grup.";
+      return;
+    }
+    if (navigator.share) { await navigator.share({ text }); $("shMsg").textContent = ""; return; }
+    await navigator.clipboard.writeText(text); $("shMsg").textContent = "Resum copiat: enganxa'l al grup.";
+  } catch (e) { $("shMsg").textContent = e && e.name === "AbortError" ? "" : "No s'ha pogut compartir des d'aquí. Fes una captura de pantalla."; }
+};
 
 let confettiDone = false;
 function renderRes() {
@@ -615,10 +775,10 @@ function renderRes() {
       .sort((a, b) => b.pct - a.pct);
     if (mine.length) {
       const best = mine[0], worst = mine[mine.length - 1];
-      tu += `<div class="block"><h3>La teva ànima bessona</h3><div class="pair"><div class="who">${esc(best.o.nom)}</div><div class="pct">${best.pct}%</div></div>
+      tu += `<div class="block"><h3>La teva ànima bessona</h3><div class="pair" data-pair="${me.id}|${best.o.id}"><div class="who">${esc(best.o.nom)}</div><div class="pct">${best.pct}%</div></div>
         ${best.likes.length ? `<p class="why">Us agrada a tots dos: ${shared(best.likes)}.</p>` : ""}</div>`;
-      if (mine.length > 1) tu += `<div class="block"><h3>El teu polo oposat</h3><div class="pair low"><div class="who">${esc(worst.o.nom)}</div><div class="pct">${worst.pct}%</div></div></div>`;
-      tu += `<div class="block"><h3>Amb tota la taula</h3><div class="rows">${mine.map(m => `<div class="row"><span>${esc(m.o.nom)}</span><span>${m.pct}%</span><div class="track"><i style="width:${m.pct}%"></i></div></div>`).join("")}</div></div>`;
+      if (mine.length > 1) tu += `<div class="block"><h3>El teu polo oposat</h3><div class="pair low" data-pair="${me.id}|${worst.o.id}"><div class="who">${esc(worst.o.nom)}</div><div class="pct">${worst.pct}%</div></div></div>`;
+      tu += `<div class="block"><h3>Amb tota la taula</h3><p class="tap-hint">Toca un nom per veure en què coincidiu i en què xoqueu.</p><div class="rows">${mine.map(m => `<div class="row" data-pair="${me.id}|${m.o.id}"><span>${esc(m.o.nom)}</span><span>${m.pct}%</span><div class="track"><i style="width:${m.pct}%"></i></div></div>`).join("")}</div></div>`;
     } else tu = `<div class="block"><p class="why">Encara no hi ha prou respostes per comparar.</p></div>`;
   } else tu = `<div class="block"><p class="why">No vas arribar a respondre prou targetes per sortir als resultats.</p></div>`;
   $("resTu").innerHTML = tu;
@@ -626,9 +786,9 @@ function renderRes() {
   let tb = "";
   if (R.pairs.length) {
     const top = R.pairs.slice(0, 3);
-    tb += `<div class="block"><h3>Ànimes bessones</h3>${top.map(p => `<div class="pair"><div class="who">${esc(p.a.nom)} & ${esc(p.b.nom)}</div><div class="pct">${p.pct}%</div></div>`).join("")}</div>`;
+    tb += `<div class="block"><h3>Ànimes bessones</h3>${top.map(p => `<div class="pair" data-pair="${p.a.id}|${p.b.id}"><div class="who">${esc(p.a.nom)} & ${esc(p.b.nom)}</div><div class="pct">${p.pct}%</div></div>`).join("")}</div>`;
     const low = R.pairs[R.pairs.length - 1];
-    if (R.pairs.length > 1) tb += `<div class="block"><h3>Polos oposats</h3><div class="pair low"><div class="who">${esc(low.a.nom)} & ${esc(low.b.nom)}</div><div class="pct">${low.pct}%</div></div></div>`;
+    if (R.pairs.length > 1) tb += `<div class="block"><h3>Polos oposats</h3><div class="pair low" data-pair="${low.a.id}|${low.b.id}"><div class="who">${esc(low.a.nom)} & ${esc(low.b.nom)}</div><div class="pct">${low.pct}%</div></div></div>`;
   }
   const f = [];
   if (R.fav) { const c = nomCarta(R.fav.i); f.push(`<div class="fact"><span class="k">${R.fav.si === R.fav.n ? "A tothom li agrada" : "El que més agrada"}</span><span class="v">${c.em} ${esc(c.nm)}</span><span class="s">${R.fav.si} de ${R.fav.n}</span></div>`); }
@@ -689,12 +849,13 @@ function mapa(R) {
   });
   pts.forEach(q => {
     const me = q.p.id === S.me.id, w = Math.min(120, 14 + q.p.nom.length * 7.4);
+    g += me ? "<g>" : `<g data-pair="${S.me.id}|${q.p.id}" role="button" aria-label="Coincidències amb ${esc(q.p.nom)}"><circle cx="${q.x}" cy="${q.y}" r="22" fill="transparent"/>`;
     g += `<circle cx="${q.x}" cy="${q.y}" r="${me ? 11 : 9}" fill="${me ? "#f2b84b" : "#3a1420"}" stroke="#fbf1e1" stroke-width="3"/>`;
     g += `<rect class="lbl-bg" x="${q.x - w / 2}" y="${q.y + 13}" width="${w}" height="18" rx="9"/>`;
-    g += `<text x="${q.x}" y="${q.y + 26.5}" text-anchor="middle">${esc(q.p.nom)}</text>`;
+    g += `<text x="${q.x}" y="${q.y + 26.5}" text-anchor="middle">${esc(q.p.nom)}</text></g>`;
   });
   return `<div class="mapa"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de la taula: com més a prop, més coincidiu">${g}</svg></div>
-    <p class="llegenda">Com més a prop surten dues persones, més coincideixen. Les línies verdes uneixen les parelles de més del 70%.${n > 2 ? " Tu ets el punt groc." : ""}</p>`;
+    <p class="llegenda">Com més a prop surten dues persones, més coincideixen. Les línies verdes uneixen les parelles de més del 70%.${n > 2 ? " Tu ets el punt groc." : ""} Toca algú per veure en què coincidiu.</p>`;
 }
 
 function confetti() {

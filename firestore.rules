@@ -4,7 +4,8 @@ service cloud.firestore {
     match /sales/{codi} {
       allow read: if true;
       allow create: if codi.matches('[A-Z]{4}')
-        && request.resource.data.keys().hasOnly(['deck','cartes','estat','creada'])
+        && request.resource.data.keys().hasOnly(['deck','cartes','estat','creada','propies'])
+        && (!('propies' in request.resource.data) || (request.resource.data.propies is list && request.resource.data.propies.size() <= 30))
         && request.resource.data.estat == 'espera'
         && request.resource.data.cartes is list && request.resource.data.cartes.size() <= 40
         && request.resource.data.creada == request.time;
