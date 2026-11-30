@@ -173,6 +173,16 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 .own label { font-weight: 800; font-size: 14px; }
 .own textarea { min-height: 190px; resize: vertical; border: 0; border-radius: 12px; padding: 12px; font: inherit; font-weight: 700; font-size: 16px; line-height: 1.5; background: var(--crema); color: var(--tinta); }
 .own small { font-size: 13px; color: #e2c3b4; font-weight: 700; }
+.saved { display: flex; flex-wrap: wrap; gap: 6px; }
+.saved:empty { display: none; }
+.sl { display: inline-flex; align-items: stretch; border-radius: 99px; overflow: hidden; background: var(--crema); color: var(--tinta); }
+.sl.on { box-shadow: 0 0 0 3px var(--mostassa); }
+.sl button { border: 0; background: transparent; color: inherit; font-weight: 800; font-size: 14px; padding: 7px 4px 7px 12px; }
+.sl button.x { padding: 7px 10px 7px 6px; color: #8a5a4e; font-size: 13px; }
+.sl button.x.sure { background: var(--no); color: #fff; padding: 7px 10px; }
+.own .field { width: 100%; }
+.own .field input { font-size: 15px; padding: 11px 12px; }
+.own .field button { border: 0; border-radius: 14px; padding: 0 16px; font-weight: 800; font-size: 15px; background: var(--mostassa); color: var(--tinta); }
 .langs { position: absolute; top: 12px; right: 14px; z-index: 4; display: flex; gap: 2px; background: rgba(251,241,225,.1); border: 1px solid rgba(251,241,225,.2); border-radius: 99px; padding: 3px; }
 .langs[hidden] { display: none; }
 #s-tria { padding-top: 58px; }
@@ -210,9 +220,12 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
     <h2 style="font-size:32px" data-i18n="tria"></h2>
     <div class="decks" id="decks"></div>
     <div class="own" id="own">
+      <small id="savedLbl" data-i18n="savedlbl"></small>
+      <div class="saved" id="saved"></div>
       <label for="ownText" data-i18n="ownlbl"></label>
       <textarea id="ownText" data-i18n-ph="ownph"></textarea>
       <small id="ownInfo"></small>
+      <div class="field"><input type="text" id="ownName" maxlength="24" autocomplete="off" data-i18n-ph="listname" data-i18n-al="listname"><button type="button" id="bDesa" data-i18n="save"></button></div>
     </div>
     <p class="err" id="eTria" role="status"></p>
     <button class="big" id="bTria" data-i18n="cont"></button>
@@ -424,7 +437,7 @@ const I18N = {
     owninfo0: "De 8 a 30 línies. Si no hi poses emoji, el joc en tria un.",
     ownmin: n => `${n} de 8 com a mínim. Si no hi poses emoji, el joc en tria un.`,
     owncount: n => `${n} targetes${n > 20 ? ": a cada partida en sortiran 20" : ""}.`,
-    ownerr: "Calen almenys 8 targetes diferents, una per línia.", cont: "Continua", back: "Enrere",
+    ownerr: "Calen almenys 8 targetes diferents, una per línia.", savedlbl: "Les teves llistes desades:", listname: "Nom de la llista (p. ex. Colla del poble)", save: "Desa", savedok: n => `Llista «${n}» desada.`, needname: "Posa un nom a la llista per desar-la.", needlines: "Escriu alguna targeta abans de desar.", delq: "Esborra", delok: n => `Llista «${n}» esborrada.`, cont: "Continua", back: "Enrere",
     nameq: "Com et dius?", nameinfo: "Així sabran qui és qui als resultats.", namehost: "Ets qui obre la partida: tu decidiràs quan comença.", nameph: "El teu nom", go: "Som-hi",
     qral: "Codi QR per entrar a la partida", copy: "Copia l'enllaç", copied: "Copiat!", copyhand: "Copia'l a mà",
     attable: n => `A taula: ${n}`, start: "Comença",
@@ -465,7 +478,7 @@ const I18N = {
     owninfo0: "De 8 a 30 líneas. Si no pones emoji, el juego elige uno.",
     ownmin: n => `${n} de 8 como mínimo. Si no pones emoji, el juego elige uno.`,
     owncount: n => `${n} tarjetas${n > 20 ? ": en cada partida saldrán 20" : ""}.`,
-    ownerr: "Hacen falta al menos 8 tarjetas distintas, una por línea.", cont: "Continuar", back: "Atrás",
+    ownerr: "Hacen falta al menos 8 tarjetas distintas, una por línea.", savedlbl: "Tus listas guardadas:", listname: "Nombre de la lista (p. ej. Los del pueblo)", save: "Guardar", savedok: n => `Lista «${n}» guardada.`, needname: "Ponle un nombre a la lista para guardarla.", needlines: "Escribe alguna tarjeta antes de guardar.", delq: "Borrar", delok: n => `Lista «${n}» borrada.`, cont: "Continuar", back: "Atrás",
     nameq: "¿Cómo te llamas?", nameinfo: "Así sabrán quién es quién en los resultados.", namehost: "Tú abres la partida: decidirás cuándo empieza.", nameph: "Tu nombre", go: "¡Vamos!",
     qral: "Código QR para entrar en la partida", copy: "Copiar enlace", copied: "¡Copiado!", copyhand: "Cópialo a mano",
     attable: n => `En la mesa: ${n}`, start: "Empezar",
@@ -506,7 +519,7 @@ const I18N = {
     owninfo0: "8 to 30 lines. No emoji? The game picks one.",
     ownmin: n => `${n} of at least 8. No emoji? The game picks one.`,
     owncount: n => `${n} cards${n > 20 ? ": each game will use 20" : ""}.`,
-    ownerr: "You need at least 8 different cards, one per line.", cont: "Continue", back: "Back",
+    ownerr: "You need at least 8 different cards, one per line.", savedlbl: "Your saved lists:", listname: "List name (e.g. Uni friends)", save: "Save", savedok: n => `List "${n}" saved.`, needname: "Give the list a name to save it.", needlines: "Write some cards before saving.", delq: "Delete", delok: n => `List "${n}" deleted.`, cont: "Continue", back: "Back",
     nameq: "What's your name?", nameinfo: "So everyone knows who's who in the results.", namehost: "You're the host: you decide when it starts.", nameph: "Your name", go: "Let's go",
     qral: "QR code to join the game", copy: "Copy link", copied: "Copied!", copyhand: "Copy it by hand",
     attable: n => `At the table: ${n}`, start: "Start",
@@ -666,19 +679,49 @@ function drawDecks() {
     if (S.deck === "propies") setTimeout(() => $("ownText").focus(), 50);
   });
 }
-try { $("ownText").value = localStorage.getItem("afins-propies") || ""; } catch (e) {}
+try { $("ownText").value = localStorage.getItem("afins-propies") || ""; $("ownName").value = localStorage.getItem("afins-propies-nom") || ""; } catch (e) {}
 function llegeixPropies() {
   const seen = new Set();
   return $("ownText").value.split("\n").map(l => l.trim().replace(/\s+/g, " ").slice(0, 40)).filter(l => l && !seen.has(l.toLowerCase()) && seen.add(l.toLowerCase())).slice(0, 30);
 }
 function ownInfo() { const n = llegeixPropies().length; $("ownInfo").textContent = !n ? t("owninfo0") : n < 8 ? t("ownmin", n) : t("owncount", n); }
 $("ownText").addEventListener("input", ownInfo);
+/* Llistes pròpies desades en aquest mòbil */
+const getLlistes = () => { try { const l = JSON.parse(localStorage.getItem("afins-llistes") || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+const setLlistes = l => { try { localStorage.setItem("afins-llistes", JSON.stringify(l.slice(0, 30))); } catch (e) {} };
+function desaLlista(silent) {
+  const nom = $("ownName").value.trim().replace(/\s+/g, " ").slice(0, 24);
+  if (!llegeixPropies().length) { if (!silent) $("eTria").textContent = t("needlines"); return false; }
+  if (!nom) { if (!silent) { $("eTria").textContent = t("needname"); $("ownName").focus(); } return false; }
+  const l = getLlistes().filter(x => x.nom.toLowerCase() !== nom.toLowerCase());
+  l.unshift({ nom, text: $("ownText").value }); setLlistes(l); drawLlistes();
+  if (!silent) $("eTria").textContent = t("savedok", nom);
+  return true;
+}
+function drawLlistes() {
+  const l = getLlistes(), cur = $("ownName").value.trim().toLowerCase();
+  $("savedLbl").hidden = !l.length;
+  $("saved").innerHTML = l.map((x, i) => `<span class="sl ${x.nom.toLowerCase() === cur ? "on" : ""}"><button type="button" data-load="${i}">${esc(x.nom)}</button><button type="button" class="x" data-del="${i}" aria-label="${esc(t("delq") + " " + x.nom)}">✕</button></span>`).join("");
+}
+$("saved").addEventListener("click", e => {
+  const ld = e.target.closest("[data-load]"), dl = e.target.closest("[data-del]"), l = getLlistes();
+  if (ld) { const x = l[+ld.dataset.load]; if (!x) return; $("ownText").value = x.text; $("ownName").value = x.nom; $("eTria").textContent = ""; ownInfo(); drawLlistes(); }
+  if (dl) {
+    const x = l[+dl.dataset.del]; if (!x) return;
+    if (!dl.classList.contains("sure")) { dl.classList.add("sure"); dl.textContent = t("delq") + "?"; setTimeout(() => { if (dl.isConnected) { dl.classList.remove("sure"); dl.textContent = "✕"; } }, 3000); return; }
+    setLlistes(l.filter((_, k) => k !== +dl.dataset.del)); $("eTria").textContent = t("delok", x.nom); drawLlistes();
+  }
+});
+$("bDesa").onclick = () => desaLlista(false);
+$("ownName").addEventListener("input", drawLlistes);
+$("ownName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); desaLlista(false); } });
 $("bCrea").onclick = () => show("s-tria");
 $("bTria").onclick = () => {
   if (S.deck === "propies") {
     const l = llegeixPropies();
     if (l.length < 8) { $("eTria").textContent = t("ownerr"); $("ownText").focus(); return; }
-    S.propies = l; try { localStorage.setItem("afins-propies", $("ownText").value); } catch (e) {}
+    S.propies = l; try { localStorage.setItem("afins-propies", $("ownText").value); localStorage.setItem("afins-propies-nom", $("ownName").value); } catch (e) {}
+    desaLlista(true);
   }
   S.host = true; S.codi = null; $("nomInfo").textContent = t("namehost"); show("s-nom"); };
 
@@ -1129,7 +1172,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = t(e.dataset.i18nPh));
   document.querySelectorAll("[data-i18n-al]").forEach(e => e.setAttribute("aria-label", t(e.dataset.i18nAl)));
   document.querySelectorAll("#langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === LANG));
-  drawDecks(); ownInfo();
+  drawDecks(); ownInfo(); drawLlistes();
   $("nomInfo").textContent = S.host && !S.codi ? t("namehost") : t("nameinfo");
   ["eCodi", "eTria", "eNom"].forEach(k => $(k).textContent = "");
   document.querySelectorAll(".ad .adl").forEach(e => e.textContent = t("ad"));
