@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sales/{codi} {
+      allow read: if true;
+      allow create: if codi.matches('[A-Z]{4}')
+        && request.resource.data.keys().hasOnly(['deck','cartes','estat','creada'])
+        && request.resource.data.estat == 'espera'
+        && request.resource.data.cartes is list && request.resource.data.cartes.size() <= 40
+        && request.resource.data.creada == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estat'])
+        && request.resource.data.estat in ['espera','jugant','resultats'];
+      allow delete: if false;
+      match /jugadors/{id} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['nom','resp','fet','t'])
+          && request.resource.data.nom is string
+          && request.resource.data.nom.size() > 0 && request.resource.data.nom.size() <= 16
+          && request.resource.data.resp == '' && request.resource.data.fet == false
+          && request.resource.data.t == request.time;
+        allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp','fet'])
+          && request.resource.data.resp is string && request.resource.data.resp.size() <= 40
+          && request.resource.data.fet is bool;
+        allow delete: if false;
+      }
+    }
+  }
+}
