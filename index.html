@@ -167,6 +167,8 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 .clash .n { color: var(--no); font-weight: 800; white-space: nowrap; }
 .psheet .close { border: 0; background: var(--tinta); color: var(--crema); border-radius: 14px; padding: 13px; font-weight: 800; font-size: 16px; }
 .shareres { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 16px; padding: 14px; font-weight: 800; font-size: 16px; background: var(--mostassa); color: var(--tinta); box-shadow: 0 4px 0 #a8741c; }
+.avis { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 92%; z-index: 30; background: #fbf1e1; color: #3a1f1a; font-weight: 800; font-size: 14px; padding: 10px 16px; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); text-align: center; }
+.avis[hidden] { display: none; }
 .shmsg { text-align: center; font-size: 13.5px; font-weight: 700; color: #f3dcc6; min-height: 1em; margin: 0; }
 .own { display: none; flex-direction: column; gap: 8px; background: rgba(251,241,225,.08); border: 1px solid rgba(251,241,225,.18); border-radius: 18px; padding: 12px; }
 .own.on { display: flex; }
@@ -203,6 +205,7 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 </style>
 </head>
 <body>
+<div class="avis" id="avis" role="status" hidden></div>
 <div id="app">
   <div class="langs" id="langs" role="group" aria-label="Idioma / Language"><button data-l="ca" lang="ca">CA</button><button data-l="es" lang="es">ES</button><button data-l="en" lang="en">EN</button></div>
 
@@ -322,6 +325,7 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 <script src="qrcode.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 /* ------------------ Targetes ------------------ */
 const DECKS = {
@@ -589,7 +593,7 @@ const I18N = {
     debates: (a, b) => `${a} a favor i ${b} en contra. Debat obert!`, frees: p => `Qui menys coincideix amb la resta: ${p}% de mitjana.`,
     map2: "Calen almenys dues persones per dibuixar el mapa.", mapal: "Mapa de la taula: com més a prop, més coincidiu", mappal: n => `Coincidències amb ${n}`,
     mapleg: yo => `Com més a prop surten dues persones, més coincideixen. Les línies verdes uneixen les parelles de més del 70%.${yo ? " Tu ets el punt groc." : ""} Toca algú per veure en què coincidiu.`,
-    ad: "Publicitat", cvplayed: d => `Una taula ha jugat a «${d}»`, cvq: "I a la teva taula, qui s'assembla a qui?", cvcrea: "Crea la vostra partida", cvcode: "Tinc un codi per entrar", cvended: "Aquesta partida ja s'ha acabat."
+    ad: "Publicitat", cvplayed: d => `Una taula ha jugat a «${d}»`, cvq: "I a la teva taula, qui s'assembla a qui?", cvcrea: "Crea la vostra partida", cvcode: "Tinc un codi per entrar", cvended: "Aquesta partida ja s'ha acabat.", cvpct: p => `Les ànimes bessones d'aquella taula van coincidir un ${p}%.`, eperm: "No tens permís per fer això en aquesta partida.", equota: "El joc té massa trànsit ara mateix. Torna-ho a provar d'aquí a una estona.", eauth: "No s'ha pogut iniciar la sessió. Torna-ho a provar.", elimit: "Acabes de crear una partida. Espera uns segons i torna-ho a provar.", eold: "Aquesta partida és d'una versió anterior del joc i ja no està disponible.", offline: "Sense connexió. Es reprendrà sol quan torni.", lobbyhint: "Si qui ha creat la partida no torna, en podeu crear una de nova.", anyskip: "Fa més de 10 minuts que dura: qualsevol de la taula pot mostrar els resultats."
   },
   es: {
     tag: "El juego de sobremesa para descubrir quién se parece a quién.",
@@ -630,7 +634,7 @@ const I18N = {
     debates: (a, b) => `${a} a favor y ${b} en contra. ¡Debate abierto!`, frees: p => `Quien menos coincide con el resto: ${p}% de media.`,
     map2: "Hacen falta al menos dos personas para dibujar el mapa.", mapal: "Mapa de la mesa: cuanto más cerca, más coincidís", mappal: n => `Coincidencias con ${n}`,
     mapleg: yo => `Cuanto más cerca salen dos personas, más coinciden. Las líneas verdes unen las parejas de más del 70%.${yo ? " Tú eres el punto amarillo." : ""} Toca a alguien para ver en qué coincidís.`,
-    ad: "Publicidad", cvplayed: d => `Una mesa ha jugado a «${d}»`, cvq: "Y en tu mesa, ¿quién se parece a quién?", cvcrea: "Cread vuestra partida", cvcode: "Tengo un código para entrar", cvended: "Esta partida ya ha terminado."
+    ad: "Publicidad", cvplayed: d => `Una mesa ha jugado a «${d}»`, cvq: "Y en tu mesa, ¿quién se parece a quién?", cvcrea: "Cread vuestra partida", cvcode: "Tengo un código para entrar", cvended: "Esta partida ya ha terminado.", cvpct: p => `Las almas gemelas de aquella mesa coincidieron un ${p}%.`, eperm: "No tienes permiso para hacer esto en esta partida.", equota: "El juego tiene demasiado tráfico ahora mismo. Vuelve a intentarlo en un rato.", eauth: "No se ha podido iniciar la sesión. Vuelve a intentarlo.", elimit: "Acabas de crear una partida. Espera unos segundos y vuelve a intentarlo.", eold: "Esta partida es de una versión anterior del juego y ya no está disponible.", offline: "Sin conexión. Se reanudará sola cuando vuelva.", lobbyhint: "Si quien ha creado la partida no vuelve, podéis crear una nueva.", anyskip: "Hace más de 10 minutos que dura: cualquiera de la mesa puede mostrar los resultados."
   },
   en: {
     tag: "The after-dinner game that shows who's most alike.",
@@ -671,7 +675,7 @@ const I18N = {
     debates: (a, b) => `${a} for and ${b} against. Let the debate begin!`, frees: p => `Matches the others least: ${p}% on average.`,
     map2: "You need at least two people to draw the map.", mapal: "Table map: the closer, the more alike", mappal: n => `What you share with ${n}`,
     mapleg: yo => `The closer two people are, the more they agree. Green lines join pairs above 70%.${yo ? " You're the yellow dot." : ""} Tap someone to see what you share.`,
-    ad: "Advertisement", cvplayed: d => `A table just played “${d}”`, cvq: "And at your table, who's most alike?", cvcrea: "Start your own game", cvcode: "I have a code to join", cvended: "This game has already finished."
+    ad: "Advertisement", cvplayed: d => `A table just played “${d}”`, cvq: "And at your table, who's most alike?", cvcrea: "Start your own game", cvcode: "I have a code to join", cvended: "This game has already finished.", cvpct: p => `That table's soulmates matched ${p}%.`, eperm: "You're not allowed to do that in this game.", equota: "The game is very busy right now. Please try again in a while.", eauth: "Couldn't start a session. Please try again.", elimit: "You've just created a game. Wait a few seconds and try again.", eold: "This game is from an older version and is no longer available.", offline: "No connection. It will resume when you're back online.", lobbyhint: "If the host doesn't come back, you can start a new game.", anyskip: "It's been over 10 minutes: anyone at the table can show the results."
   }
 };
 const LANGS = ["ca", "es", "en"];
@@ -749,16 +753,39 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "48141419605",
   appId: "1:48141419605:web:c3c1d2af57c4c4ef7880dc"
 };
-let db = null;
-try { firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore(); } catch (e) { db = null; }
+let db = null, auth = null;
+try { firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore(); auth = firebase.auth(); } catch (e) { db = null; }
+// Sessio anonima: s'espera el primer estat guardat; nomes si no n'hi ha cap se'n crea una de nova
+let UID = null;
+const authReady = new Promise(res => {
+  if (!auth) return res(null);
+  let fet = false; const fi = u => { if (!fet) { fet = true; UID = u; res(u); } };
+  auth.onAuthStateChanged(u => { if (u) fi(u.uid); else auth.signInAnonymously().catch(() => fi(null)); });
+  setTimeout(() => fi(null), 15000);
+});
+const DIES30 = 30 * 24 * 3600 * 1000, MIN10 = 10 * 60 * 1000;
+const caduca = () => firebase.firestore.Timestamp.fromMillis(Date.now() + DIES30);
+const ms = ts => (ts && ts.toMillis ? ts.toMillis() : 0);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 const salaRef = c => db.collection("sales").doc(c);
 
 /* ------------------ Estat ------------------ */
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let S = { codi: null, deck: "nadal", me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [] };
+let S = { codi: null, deck: "nadal", me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [], v: 1, privat: null, resLocal: false, tancant: false };
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+// Avisos visibles en lloc d'errors silenciosos
+let avisT = null;
+function avisa(err, fix) {
+  const code = (err && err.code) || "";
+  const txt = typeof err === "string" ? t(err) : code === "permission-denied" ? t("eperm") : code === "resource-exhausted" ? t("equota")
+    : code === "unauthenticated" ? t("eauth") : t("enet");
+  $("avis").textContent = txt; $("avis").hidden = false;
+  clearTimeout(avisT); if (!fix) avisT = setTimeout(() => { $("avis").hidden = true; }, 6000);
+}
+window.addEventListener("offline", () => avisa("offline", true));
+window.addEventListener("online", () => { $("avis").hidden = true; });
+const netejaText = x => String(x).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "");
 let CV = null; // invitació des d'un enllaç compartit
 
 function show(id) {
@@ -767,7 +794,7 @@ function show(id) {
   $("langs").hidden = !["s-inici", "s-tria", "s-nom", "s-sala", "s-convit"].includes(id);
 }
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
-function saveMe() { try { localStorage.setItem("afins-" + S.codi, JSON.stringify({ id: S.me.id, nom: S.me.nom, host: S.host })); } catch (e) {} }
+function saveMe() { try { localStorage.setItem("afins-" + S.codi, JSON.stringify({ id: S.me.id, nom: S.me.nom, host: S.host, v: S.v })); } catch (e) {} }
 function loadMe(c) { try { return JSON.parse(localStorage.getItem("afins-" + c) || "null"); } catch (e) { return null; } }
 function linkSala(c) { return location.origin + location.pathname + "#" + c; }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -806,7 +833,7 @@ function drawDecks() {
 try { $("ownText").value = localStorage.getItem("afins-propies") || ""; $("ownName").value = localStorage.getItem("afins-propies-nom") || ""; } catch (e) {}
 function llegeixPropies() {
   const seen = new Set();
-  return $("ownText").value.split("\n").map(l => l.trim().replace(/\s+/g, " ").slice(0, 40)).filter(l => l && !seen.has(l.toLowerCase()) && seen.add(l.toLowerCase())).slice(0, 30);
+  return $("ownText").value.split("\n").map(l => netejaText(l).trim().replace(/\s+/g, " ").slice(0, 40)).filter(l => l && !seen.has(l.toLowerCase()) && seen.add(l.toLowerCase())).slice(0, 30);
 }
 function ownInfo() { const n = llegeixPropies().length; $("ownInfo").textContent = !n ? t("owninfo0") : n < 8 ? t("ownmin", n) : t("owncount", n); }
 $("ownText").addEventListener("input", ownInfo);
@@ -858,8 +885,28 @@ $("fCodi").addEventListener("submit", async e => {
 async function entraCodi(c) {
   $("eCodi").textContent = "";
   if (!db) { $("eCodi").textContent = t("enet"); show("s-inici"); return; }
-  const snap = await salaRef(c).get().catch(() => null);
+  await authReady;
+  let snap = null;
+  try { snap = await salaRef(c).get(); }
+  catch (err) {
+    // A les regles definitives, les partides antigues ja no es poden llegir
+    if (err && err.code === "permission-denied") { history.replaceState(null, "", location.pathname); avisa("eold"); return convit({ deck: "tot", ended: true }); }
+    $("eCodi").textContent = t("enet"); show("s-inici"); return;
+  }
   if (!snap || !snap.exists) { $("eCodi").textContent = t("enogame", c); show("s-inici"); return; }
+  const d0 = snap.data();
+  if (d0.v === 2) {
+    // Partida nova: la identitat es el uid de la sessio, no localStorage
+    if (!UID) { $("eCodi").textContent = t("eauth"); show("s-inici"); return; }
+    const mine = await salaRef(c).collection("jugadors").doc(UID).get().catch(() => null);
+    if (mine && mine.exists) { S.codi = c; S.v = 2; S.me = { id: UID, nom: mine.data().nom }; S.host = d0.host === UID; saveMe(); return obre(); }
+    const oberta = d0.estat === "espera" || (d0.estat === "jugant" && Date.now() < ms(d0.inici) + MIN10);
+    if (!oberta) { history.replaceState(null, "", location.pathname); return convit({ deck: d0.deck, p: d0.resum, ended: true }); }
+    S.codi = c; S.v = 2; S.host = false;
+    $("nomInfo").textContent = t("nameinfo");
+    return show("s-nom");
+  }
+  S.v = 1;
   const prev = loadMe(c);
   if (!prev && snap.data().estat === "resultats") {
     // partida tancada i qui entra no hi va jugar: li ensenyem què va sortir i el convidem a fer-ne una
@@ -881,25 +928,54 @@ async function entraCodi(c) {
 
 $("fNom").addEventListener("submit", async e => {
   e.preventDefault();
-  const nom = $("iNom").value.trim().replace(/\s+/g, " ").slice(0, 16);
+  const nom = netejaText($("iNom").value).trim().replace(/\s+/g, " ").slice(0, 16);
   if (!nom) { $("eNom").textContent = t("ename"); return; }
   if (!db) { $("eNom").textContent = t("enet"); return; }
   $("eNom").textContent = "";
   try { localStorage.setItem("afins-nom", nom); } catch (e) {}
+  const uid = await authReady;
   if (S.host && !S.codi) {
-    // crea la sala amb un codi lliure
+    if (!uid) { $("eNom").textContent = t("eauth"); return; }
+    // Partida nova (v2): public, privat, jugador host i limit, en una sola operacio
     const cartes = S.deck === "propies" ? shuffle(S.propies.map((_, i) => "p:" + i)).slice(0, 20) : triaCartes(S.deck);
-    const doc = { deck: S.deck, cartes, estat: "espera", creada: TS() };
-    if (S.deck === "propies") doc.propies = S.propies;
-    for (let k = 0; k < 6; k++) {
+    const priv = { cartes, caduca: caduca() };
+    if (S.deck === "propies") priv.propies = S.propies;
+    let ultimErr = null;
+    for (let k = 0; k < 6 && !S.codi; k++) {
       const c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join("");
-      const ex = await salaRef(c).get().catch(() => null);
-      if (ex && !ex.exists) {
-        try { await salaRef(c).set(doc); S.codi = c; break; }
-        catch (err) { /* codi ocupat entre mig: prova'n un altre */ }
-      }
+      let ex = null;
+      try { ex = await salaRef(c).get(); } catch (err) { continue; } // codi d'una partida antiga: ocupat
+      if (ex.exists) continue;
+      const b = db.batch();
+      b.set(salaRef(c), { v: 2, deck: S.deck, estat: "espera", creada: TS(), host: uid, n: cartes.length, caduca: caduca() });
+      b.set(salaRef(c).collection("privat").doc("joc"), priv);
+      b.set(salaRef(c).collection("jugadors").doc(uid), { nom, resp: "", fet: false, t: TS(), caduca: caduca() });
+      b.set(db.collection("limits").doc(uid), { ultima: TS(), caduca: caduca() });
+      try { await b.commit(); S.codi = c; } catch (err) { ultimErr = err; }
     }
-    if (!S.codi) { $("eNom").textContent = t("ecreate"); return; }
+    if (!S.codi) {
+      // Si fa menys de 20 segons de l'anterior partida, el motiu es el limit
+      let limit = false;
+      try { const l = await db.collection("limits").doc(uid).get(); limit = l.exists && Date.now() - ms(l.data().ultima) < 25000; } catch (e) {}
+      $("eNom").textContent = limit ? t("elimit") : ultimErr && ultimErr.code === "resource-exhausted" ? t("equota") : t("ecreate");
+      return;
+    }
+    S.v = 2; S.privat = priv; S.me = { id: uid, nom }; S.host = true;
+    saveMe();
+    return obre();
+  }
+  if (S.v === 2) {
+    if (!uid) { $("eNom").textContent = t("eauth"); return; }
+    try { await salaRef(S.codi).collection("jugadors").doc(uid).set({ nom, resp: "", fet: false, t: TS(), caduca: caduca() }); }
+    catch (err) {
+      // Si ja no s'hi pot entrar (acabada o mes de 10 minuts), es mostra la invitacio
+      const s = await salaRef(S.codi).get().catch(() => null);
+      if (err && err.code === "permission-denied" && s && s.exists && s.data().estat !== "espera") { history.replaceState(null, "", location.pathname); return convit({ deck: s.data().deck, p: s.data().resum, ended: true }); }
+      $("eNom").textContent = t("ejoin"); return;
+    }
+    S.me = { id: uid, nom };
+    saveMe();
+    return obre();
   }
   const id = Math.random().toString(36).slice(2, 12);
   try { await salaRef(S.codi).collection("jugadors").doc(id).set({ nom, resp: "", fet: false, t: TS() }); }
@@ -911,26 +987,50 @@ $("fNom").addEventListener("submit", async e => {
 try { $("iNom").value = localStorage.getItem("afins-nom") || ""; } catch (e) {}
 
 /* ------------------ Sala ------------------ */
-function obre() {
+async function obre() {
   S.unsub.forEach(u => u()); S.unsub = [];
   if (location.hash.slice(1) !== S.codi) history.replaceState(null, "", "#" + S.codi);
-  S.unsub.push(salaRef(S.codi).onSnapshot(s => { if (!s.exists) return; S.sala = s.data(); render(); }));
-  S.unsub.push(salaRef(S.codi).collection("jugadors").onSnapshot(q => {
+  if (S.v === 2 && !S.privat) {
+    // Les cartes i les targetes propies nomes les poden llegir els participants
+    try { const p = await salaRef(S.codi).collection("privat").doc("joc").get(); S.privat = p.data() || null; }
+    catch (err) { avisa(err); return; }
+  }
+  const resposta = (q, ok, intents = 1) => err => {
+    avisa(err);
+    if (intents > 0) setTimeout(() => S.unsub.push(q.onSnapshot(ok, resposta(q, ok, intents - 1))), 2000);
+  };
+  const salaOk = s => { if (!s.exists) return; S.sala = Object.assign({}, s.data(), S.privat || {}); render(); };
+  const jugOk = q => {
     S.jugadors = []; q.forEach(d => S.jugadors.push({ id: d.id, ...d.data() }));
     S.jugadors.sort((a, b) => (a.t?.seconds || a.t || 0) - (b.t?.seconds || b.t || 0));
     const me = S.jugadors.find(j => j.id === S.me.id);
-    if (me && S.resp === "" && me.resp) { S.resp = me.resp; S.i = me.resp.length; }
+    if (me && S.resp === "") {
+      // Respostes: la copia mes llarga entre el servidor i el mobil, si comencen igual
+      let local = ""; try { local = localStorage.getItem("afins-r-" + S.codi) || ""; } catch (e) {}
+      const srv = me.resp || "";
+      const r = local.length > srv.length && local.startsWith(srv) ? local : srv;
+      if (r) { S.resp = r; S.i = r.length; }
+    }
     render();
-  }));
+  };
+  const qs = salaRef(S.codi), qj = salaRef(S.codi).collection("jugadors");
+  S.unsub.push(qs.onSnapshot(salaOk, resposta(qs, salaOk)));
+  S.unsub.push(qj.onSnapshot(jugOk, resposta(qj, jugOk)));
+  if (!S.tic) S.tic = setInterval(() => { if (S.codi) render(); }, 30000);
 }
 
 let lastScreen = null;
 function render() {
   if (!S.sala || !S.me) return;
   const est = S.sala.estat, me = S.jugadors.find(j => j.id === S.me.id);
+  if (!S.sala.cartes) return; // encara no tenim les dades privades
   const total = S.sala.cartes.length, fets = S.jugadors.filter(j => j.fet).length;
+  const totsFets = S.jugadors.length >= 2 && fets === S.jugadors.length;
+  const passats10 = S.v === 2 && est === "jugant" && Date.now() > ms(S.sala.inici) + MIN10;
+  if (est === "jugant" && totsFets) S.resLocal = true; // un cop vistos, els resultats no es tornen a amagar
+  if (est === "jugant" && totsFets && (S.host || passats10)) tancaPartida();
   let target;
-  if (est === "resultats") target = "s-res";
+  if (est === "resultats" || S.resLocal) target = "s-res";
   else if (est === "jugant") target = (me && me.fet) || S.i >= total ? "s-fet" : "s-joc";
   else target = "s-sala";
   if (target !== lastScreen) {
@@ -948,17 +1048,15 @@ function render() {
     $("bComenca").disabled = S.jugadors.length < 2;
     $("salaInfo").textContent = S.host
       ? (S.jugadors.length < 2 ? t("salahost1") : t("salahost2"))
-      : t("salawait");
+      : t("salawait") + (S.v === 2 && Date.now() - ms(S.sala.creada) > 5 * 60 * 1000 ? " " + t("lobbyhint") : "");
   }
   if (target === "s-fet") {
     $("fetInfo").textContent = fets >= S.jugadors.length ? t("allin") : t("waitn", fets, S.jugadors.length);
     anunci("adFet");
     $("fetPeople").innerHTML = S.jugadors.map(j => `<span class="pp ${j.id === S.me.id ? "me" : ""} ${j.fet ? "done" : ""}">${esc(j.nom)}</span>`).join("");
-    $("bResultats").hidden = !S.host;
+    $("bResultats").hidden = !(S.host || passats10);
     $("bResultats").disabled = fets < 2;
-    $("fetHost").textContent = S.host ? t("hostskip") : "";
-    // quan tothom ha acabat, qui ha obert la partida mostra els resultats
-    if (S.host && fets >= 2 && fets === S.jugadors.length) salaRef(S.codi).update({ estat: "resultats" }).catch(() => {});
+    $("fetHost").textContent = S.host ? t("hostskip") : passats10 ? t("anyskip") : "";
   }
   if (target === "s-res") renderRes();
 }
@@ -973,9 +1071,17 @@ $("bCopia").onclick = async () => {
   catch (e) { $("bCopia").textContent = t("copyhand"); }
   setTimeout(() => $("bCopia").textContent = t("copy"), 1800);
 };
-$("bComenca").onclick = () => salaRef(S.codi).update({ estat: "jugant" }).catch(() => {});
-$("bResultats").onclick = () => salaRef(S.codi).update({ estat: "resultats" }).catch(() => {});
-$("bNova").onclick = () => { S.unsub.forEach(u => u()); S = { codi: null, deck: S.deck, me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [] }; lastScreen = null; history.replaceState(null, "", location.pathname); show("s-inici"); };
+$("bComenca").onclick = () => salaRef(S.codi).update(S.v === 2 ? { estat: "jugant", inici: TS() } : { estat: "jugant" }).catch(avisa);
+// Tanca la partida una sola vegada (host, o qualsevol participant passats 10 minuts)
+function tancaPartida() {
+  if (S.tancant || !S.sala || S.sala.estat !== "jugant") return;
+  S.tancant = true;
+  const upd = { estat: "resultats" };
+  if (S.v === 2) { try { const top = calc().pairs[0]; if (top) upd.resum = Math.round(top.pct); } catch (e) {} }
+  salaRef(S.codi).update(upd).catch(err => { S.tancant = false; if (!(S.sala && S.sala.estat === "resultats")) avisa(err); });
+}
+$("bResultats").onclick = () => { S.resLocal = true; tancaPartida(); render(); };
+$("bNova").onclick = () => { S.unsub.forEach(u => u()); clearInterval(S.tic); S = { codi: null, deck: S.deck, me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [], v: 1, privat: null, resLocal: false, tancant: false }; lastScreen = null; history.replaceState(null, "", location.pathname); show("s-inici"); };
 
 /* ------------------ Joc ------------------ */
 function cardEl(idx, pos, back) {
@@ -1031,8 +1137,10 @@ function vota(v) {
   const back = $("stage").querySelector(".card.back"); if (back) { back.classList.add("anim"); back.classList.remove("back"); }
   S.resp += v; S.i++;
   const total = S.sala.cartes.length, fet = S.i >= total;
-  // s'envia cada 5 targetes i al final: molta menys feina per a la base de dades
-  if (fet || S.i % 5 === 0) salaRef(S.codi).collection("jugadors").doc(S.me.id).update(fet ? { resp: S.resp, fet: true } : { resp: S.resp }).catch(() => {});
+  try { localStorage.setItem("afins-r-" + S.codi, S.resp); } catch (e) {}
+  // al servidor: v2 a les 10 i al final; partides antigues, cada 5
+  if (fet || S.i % (S.v === 2 ? 10 : 5) === 0) salaRef(S.codi).collection("jugadors").doc(S.me.id).update(fet ? { resp: S.resp, fet: true } : { resp: S.resp })
+    .catch(err => { const me = S.jugadors.find(j => j.id === S.me.id); if (!(me && me.fet)) avisa(err); });
   setTimeout(() => { if (fet) render(); else renderCards(); }, 230);
 }
 $("bSi").onclick = () => vota("1");
@@ -1339,6 +1447,8 @@ function drawConvit() {
   $("cvEnded").hidden = !CV.ended;
   $("cvPlayed").textContent = t("cvplayed", deckNom(CV.deck));
   const ok = CV.a && CV.b && CV.p !== undefined && CV.p !== null && !isNaN(+CV.p);
+  const nomesPct = !ok && CV.p !== undefined && CV.p !== null && !isNaN(+CV.p);
+  if (nomesPct) { $("cvTeaser").hidden = false; $("cvTeaser").innerHTML = `<span class="k">${t("twins")}</span><span class="who">${esc(t("cvpct", Math.round(+CV.p)))}</span>`; return; }
   $("cvTeaser").hidden = !ok;
   if (ok) $("cvTeaser").innerHTML = `<span class="k">${t("twins")}</span><span class="who">${esc(String(CV.a).slice(0, 16))} & ${esc(String(CV.b).slice(0, 16))}</span><span class="pct">${Math.max(0, Math.min(100, Math.round(+CV.p)))}%</span>`;
 }
