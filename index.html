@@ -54,6 +54,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 #app { height: 100%; max-width: 480px; margin: 0 auto; position: relative; }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 18px 22px; overflow-y: auto; }
 .screen[hidden] { display: none; }
+body:not(.llest) .screen, body:not(.llest) #langs { display: none; }
+body:not(.llest)::before { content: "Afins."; position: fixed; inset: 0; display: grid; place-items: center; font: 800 44px var(--display); color: var(--crema); opacity: .55; }
 .center { align-items: center; text-align: center; justify-content: flex-start; justify-content: safe center; }
 h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1; text-wrap: balance; }
 .logo { font-size: clamp(64px, 20vw, 92px); font-weight: 800; letter-spacing: -2px; }
@@ -789,6 +791,7 @@ const netejaText = x => String(x).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u20
 let CV = null; // invitació des d'un enllaç compartit
 
 function show(id) {
+  document.body.classList.add("llest");
   document.querySelectorAll(".screen").forEach(s => s.hidden = s.id !== id);
   const s = $(id); s.scrollTop = 0;
   $("langs").hidden = !["s-inici", "s-tria", "s-nom", "s-sala", "s-convit"].includes(id);
@@ -1462,6 +1465,7 @@ $("bConvit").onclick = () => {
 $("bCvCodi").onclick = () => { history.replaceState(null, "", location.pathname); show("s-inici"); setTimeout(() => $("iCodi").focus(), 50); };
 
 /* ------------------ Arrencada ------------------ */
+setTimeout(() => { if (!document.body.classList.contains("llest")) show("s-inici"); }, 10000);
 const hraw = location.hash.slice(1), h = hraw.toUpperCase();
 if (/^[A-Z]{4}$/.test(h)) entraCodi(h);
 else if (hraw.includes("=")) {
