@@ -445,6 +445,110 @@ const DECKS_TR = {
   es: { nadal: ["Navidad", "Tradiciones, comidas y manías de las fiestas"], feina: ["Cena de empresa", "Para reírse un rato con los compañeros de trabajo"], tot: ["De todo un poco", "Manías, planes y pequeños placeres del día a día"], musica: ["Música", "Estilos, grupos y canciones que hacen bailar o huir"], taula: ["A la mesa", "Platos, gustos y manías en la mesa"], lleure: ["Ocio y planes", "Cómo te gusta pasar el tiempo libre"], barreja: ["Mezcla", "Un poco de cada tema, para indecisos"], propies: ["Hacedlas vosotros", "Escribid vuestras tarjetas: bromas del grupo, planes, gente..."] },
   en: { nadal: ["Christmas", "Traditions, food and festive quirks"], feina: ["Office party", "For a laugh with your workmates"], tot: ["A bit of everything", "Quirks, plans and little everyday pleasures"], musica: ["Music", "Styles, bands and songs that make you dance or run"], taula: ["At the table", "Dishes, tastes and table habits"], lleure: ["Free time", "How you like to spend your free time"], barreja: ["Mix", "A bit of every topic, for the undecided"], propies: ["Make your own", "Write your own cards: in-jokes, plans, people..."] }
 };
+/* ------------------ Temes nous (ca, es, en, emoji[, nom propi]) ------------------ */
+const NOUS = {
+  polemica: { e: "🔥", t: [["Polèmiques", "Opinions que divideixen qualsevol taula"], ["Polémicas", "Opiniones que dividen cualquier mesa"], ["Hot takes", "Opinions that split any table"]], c: [
+    ["Posar ceba a la truita", "Ponerle cebolla a la tortilla", "Onion in the Spanish omelette", "🧅"], ["Els mitjons amb sandàlies", "Los calcetines con sandalias", "Socks with sandals", "🧦"],
+    ["El paper de vàter per sobre", "El papel higiénico por encima", "Toilet roll hanging over", "🧻"], ["Dutxar-se al matí", "Ducharse por la mañana", "Morning showers", "🚿"],
+    ["Respondre amb àudios", "Responder con audios", "Replying with voice notes", "🎙️"], ["Els emojis a la feina", "Los emojis en el trabajo", "Emojis at work", "😅"],
+    ["Posar la llet abans que els cereals", "Echar la leche antes que los cereales", "Milk before cereal", "🥣"], ["Els mitjons al llit", "Los calcetines en la cama", "Socks in bed", "🛏️"],
+    ["Treure's les sabates a casa", "Quitarse los zapatos en casa", "Shoes off indoors", "👟"], ["Menjar pizza amb ganivet i forquilla", "Comer pizza con cuchillo y tenedor", "Pizza with a knife and fork", "🍕"],
+    ["El quètxup amb tot", "El kétchup con todo", "Ketchup on everything", "🍅"], ["Dormir amb la finestra oberta", "Dormir con la ventana abierta", "Sleeping with the window open", "🪟"],
+    ["Els espòilers", "Los spoilers", "Spoilers", "🤐"], ["Mirar el mòbil a taula", "Mirar el móvil en la mesa", "Phones at the table", "📱"],
+    ["Arribar deu minuts tard", "Llegar diez minutos tarde", "Being ten minutes late", "⏱️"], ["Posposar l'alarma cinc vegades", "Posponer la alarma cinco veces", "Snoozing five times", "⏰"],
+    ["Aplaudir quan aterra l'avió", "Aplaudir cuando aterriza el avión", "Clapping when the plane lands", "👏"], ["Reclinar el seient a l'avió", "Reclinar el asiento en el avión", "Reclining your plane seat", "💺"],
+    ["El vi amb gasosa", "El vino con gaseosa", "Wine with lemonade", "🍷"], ["La paella amb xoriço", "La paella con chorizo", "Chorizo in paella", "🥘"],
+    ["El cafè amb gel", "El café con hielo", "Iced coffee", "🧊"], ["Els gossos al llit", "Los perros en la cama", "Dogs on the bed", "🐕"],
+    ["Llegir l'últim capítol primer", "Leer el último capítulo primero", "Reading the last chapter first", "📖"], ["Veure la pel·li abans de llegir el llibre", "Ver la peli antes de leer el libro", "Film before the book", "🎬"],
+    ["Sopar a les set", "Cenar a las siete", "Dinner at 7 pm", "🕖"], ["Deixar missatges sense respondre", "Dejar mensajes sin responder", "Leaving messages unanswered", "💬"],
+    ["Les migdiades de dues hores", "Las siestas de dos horas", "Two-hour naps", "😴"], ["Els tatuatges de parella", "Los tatuajes de pareja", "Couple tattoos", "💑"],
+    ["Gravar els concerts amb el mòbil", "Grabar los conciertos con el móvil", "Filming gigs on your phone", "📹"], ["Pagar sempre a mitges", "Pagar siempre a medias", "Always splitting the bill", "🧾"],
+    ["Els regals de broma", "Los regalos de broma", "Joke gifts", "🎭"], ["Celebrar l'aniversari de la mascota", "Celebrar el cumpleaños de la mascota", "Pet birthday parties", "🐾"],
+    ["Les xancletes fora de la platja", "Las chanclas fuera de la playa", "Flip-flops off the beach", "🩴"], ["Escoltar àudios a velocitat x2", "Escuchar audios a velocidad x2", "Voice notes at 2x speed", "⏩"],
+    ["Deixar els plats en remull", "Dejar los platos en remojo", "Leaving dishes to soak", "🍽️"], ["Fer cua la nit abans", "Hacer cola la noche antes", "Queuing overnight", "⛺"],
+    ["Portar entrepà a la platja", "Llevar bocadillo a la playa", "Packed lunch at the beach", "🥪"], ["Dir «t'estimo» el primer mes", "Decir «te quiero» el primer mes", "Saying \"I love you\" in the first month", "❤️"],
+    ["Tornar amb l'ex", "Volver con tu ex", "Getting back with an ex", "💔"], ["Posar pinya a l'arròs", "Ponerle piña al arroz", "Pineapple in rice", "🍍"]
+  ] },
+  colla: { e: "🍻", t: [["La colla", "Plans, manies i drames del grup d'amics"], ["Los amigos", "Planes, manías y dramas del grupo de amigos"], ["Friends", "Plans, quirks and drama in your friend group"]], c: [
+    ["Organitzar els plans", "Organizar los planes", "Organising the plans", "📋"], ["El grup de WhatsApp de la colla", "El grupo de WhatsApp de los amigos", "The friends' group chat", "💬"],
+    ["Les enquestes al grup", "Las encuestas en el grupo", "Group chat polls", "📊"], ["Quedar a última hora", "Quedar a última hora", "Last-minute meetups", "⚡"],
+    ["Les cases rurals amb la colla", "Las casas rurales con amigos", "Cottage weekends with friends", "🏡"], ["Les nits que s'allarguen", "Las noches que se alargan", "Nights that run late", "🌙"],
+    ["El vermut del diumenge", "El vermut del domingo", "Sunday vermouth", "🍹"], ["Els sopars a casa d'algú", "Las cenas en casa de alguien", "Dinners at someone's place", "🍲"],
+    ["Fer pot comú", "Hacer bote", "A shared kitty", "🫙"], ["Tornar els diners al moment", "Devolver el dinero al momento", "Paying back straight away", "💸"],
+    ["Les fotos per a Instagram", "Las fotos para Instagram", "Photos for Instagram", "📸"], ["Les bromes de la colla", "Las bromas internas", "In-jokes", "🤭"],
+    ["Els malnoms", "Los motes", "Nicknames", "🏷️"], ["Explicar batalletes", "Contar batallitas", "Retelling old stories", "📜"],
+    ["Els comiats de solter", "Las despedidas de soltero", "Stag and hen dos", "👰"], ["Els casaments", "Las bodas", "Weddings", "💒"],
+    ["Els viatges en grup", "Los viajes en grupo", "Group trips", "🧳"], ["Compartir habitació", "Compartir habitación", "Sharing a room", "🛏️"],
+    ["Ser qui condueix a la tornada", "Ser quien conduce a la vuelta", "Being the designated driver", "🚗"], ["La festa major amb la colla", "Las fiestas del pueblo con amigos", "Local festivals with friends", "🎆"],
+    ["Els aniversaris sorpresa", "Los cumpleaños sorpresa", "Surprise birthdays", "🎂"], ["Quedar amb criatures", "Quedar con críos", "Meeting up with kids in tow", "👶"],
+    ["Presentar la parella a la colla", "Presentar la pareja a los amigos", "Introducing a new partner", "💑"], ["Xerrar fins a les tantes", "Charlar hasta las tantas", "Talking till the small hours", "🗣️"],
+    ["Les nits de jocs de taula", "Las noches de juegos de mesa", "Board game nights", "🎲"], ["Mirar el futbol junts", "Ver el fútbol juntos", "Watching football together", "⚽"],
+    ["Les calçotades amb la colla", "Las calçotadas con amigos", "Calçotadas with friends", "🔥"], ["Arribar tard a les quedades", "Llegar tarde a las quedadas", "Turning up late", "⏰"],
+    ["Anul·lar plans a última hora", "Cancelar planes a última hora", "Cancelling at the last minute", "🙅"], ["Ballar fins que tanquen", "Bailar hasta que cierran", "Dancing till closing time", "💃"],
+    ["El ressopó", "La recena", "The midnight snack", "🌭"], ["Els àudios llargs al grup", "Los audios largos en el grupo", "Long voice notes in the group", "🎙️"],
+    ["Explicar secrets", "Contar secretos", "Sharing secrets", "🤫"], ["Fer de psicòleg dels amics", "Hacer de psicólogo de los amigos", "Being the group therapist", "🛋️"],
+    ["Els amics de tota la vida", "Los amigos de toda la vida", "Lifelong friends", "🫂"], ["Fer amics nous", "Hacer amigos nuevos", "Making new friends", "👋"],
+    ["Les apostes entre amics", "Las apuestas entre amigos", "Bets between friends", "🤝"], ["Els regals a escot", "Los regalos a escote", "Group gifts", "🎁"],
+    ["La foto de grup de cada any", "La foto de grupo de cada año", "The yearly group photo", "📷"], ["Les escapades de cap de setmana", "Las escapadas de fin de semana", "Weekend getaways", "🚐"]
+  ] },
+  calcotada: { e: "🧅", t: [["Calçotada", "Per a la temporada de calçots: salsa, pitet i sobretaula"], ["Calçotada", "Para la temporada de calçots: salsa, babero y sobremesa"], ["Calçotada", "For calçot season: sauce, bibs and long lunches"]], c: [
+    ["Els calçots ben socarrimats", "Los calçots bien tostados", "Well-charred calçots", "🔥"], ["La salsa de calçots", "La salsa de calçots", "Calçot sauce", "🥣"],
+    ["Sucar molta salsa", "Mojar mucha salsa", "Loads of sauce", "🫕"], ["Posar-se el pitet", "Ponerse el babero", "Wearing the bib", "👕"],
+    ["Menjar-se'n més de trenta", "Comerse más de treinta", "Eating more than thirty", "🧅"], ["Els guants de plàstic", "Los guantes de plástico", "Plastic gloves", "🧤"],
+    ["La carn a la brasa", "La carne a la brasa", "Grilled meat", "🍖"], ["Les botifarres", "Las butifarras", "Botifarra sausages", "🌭"],
+    ["Les carxofes a la brasa", "Las alcachofas a la brasa", "Grilled artichokes", "🌿"], ["Beure en porró", "Beber en porrón", "Drinking from a porró", "🍶"],
+    ["Beure en porró sense tacar-se", "Beber en porrón sin mancharse", "Not spilling from the porró", "🎯"], ["El vi negre de la casa", "El vino tinto de la casa", "House red", "🍷"],
+    ["Les taronges de postres", "Las naranjas de postre", "Oranges for dessert", "🍊"], ["El cava a les postres", "El cava en el postre", "Cava with dessert", "🥂"],
+    ["El cafè i la copa", "El café y la copa", "Coffee and a digestif", "☕"], ["La Gran Festa de la Calçotada de Valls", "La Gran Fiesta de la Calçotada de Valls", "The Valls Calçotada Festival", "🎪", 1],
+    ["Les calçotades en un mas", "Las calçotadas en una masía", "Calçotadas at a farmhouse", "🏡"], ["Fer el foc", "Hacer el fuego", "Making the fire", "🪵"],
+    ["Coure els calçots tu mateix", "Asar los calçots tú mismo", "Grilling the calçots yourself", "👨‍🍳"], ["Embolicar-los amb paper de diari", "Envolverlos en papel de periódico", "Wrapping them in newspaper", "📰"],
+    ["Les mans negres de carbó", "Las manos negras de carbón", "Charcoal-black hands", "🖐️"], ["Fer-se fotos menjant calçots", "Hacerse fotos comiendo calçots", "Calçot-eating selfies", "🤳"],
+    ["Les calçotades de trenta persones", "Las calçotadas de treinta personas", "Calçotadas for thirty", "👥"], ["Les calçotades al restaurant", "Las calçotadas en un restaurante", "Calçotadas at a restaurant", "🍽️"],
+    ["La salsa amb molt d'all", "La salsa con mucho ajo", "Extra-garlicky sauce", "🧄"], ["La salsa picant", "La salsa picante", "Spicy sauce", "🌶️"],
+    ["La migdiada després de la calçotada", "La siesta después de la calçotada", "The post-calçotada nap", "😴"], ["Explicar com es fa la salsa «de veritat»", "Explicar cómo se hace la salsa «de verdad»", "Explaining the \"proper\" sauce recipe", "👵"],
+    ["Cantar a la sobretaula", "Cantar en la sobremesa", "Singing after lunch", "🎤"], ["Jugar a cartes després de dinar", "Jugar a cartas después de comer", "Cards after lunch", "🃏"]
+  ] },
+  parella: { e: "💞", t: [["En parella", "Per a sopars de parelles, o per veure com de compatibles sou"], ["En pareja", "Para cenas de parejas, o para ver cuánto encajáis"], ["Couples", "For couples' dinners, or to see how compatible you are"]], c: [
+    ["Dormir abraçats", "Dormir abrazados", "Sleeping cuddled up", "🫂"], ["Cadascú amb la seva manta", "Cada uno con su manta", "Separate blankets", "🛌"],
+    ["Les sorpreses romàntiques", "Las sorpresas románticas", "Romantic surprises", "🌹"], ["Celebrar Sant Valentí", "Celebrar San Valentín", "Celebrating Valentine's Day", "💘"],
+    ["Sant Jordi", "Sant Jordi (rosas y libros)", "Sant Jordi (roses and books)", "📕", 1], ["Compartir les postres", "Compartir el postre", "Sharing dessert", "🍰"],
+    ["Veure sèries junts", "Ver series juntos", "Watching series together", "📺"], ["Esperar l'altre per veure el capítol", "Esperar al otro para ver el capítulo", "Waiting for each other to watch the next episode", "⏸️"],
+    ["Compartir la ubicació", "Compartir la ubicación", "Sharing your location", "📍"], ["Mirar el mòbil de l'altre", "Mirar el móvil del otro", "Checking each other's phone", "👀"],
+    ["Les fotos de parella a les xarxes", "Las fotos de pareja en redes", "Couple photos on social media", "📸"], ["Els noms carinyosos", "Los apodos cariñosos", "Pet names", "🥰"],
+    ["Discutir per l'ordre", "Discutir por el orden", "Arguing about tidiness", "🧺"], ["Decidir on sopem", "Decidir dónde cenamos", "Deciding where to eat", "🤷"],
+    ["Els viatges en parella", "Los viajes en pareja", "Trips as a couple", "✈️"], ["Les escapades romàntiques", "Las escapadas románticas", "Romantic getaways", "🏨"],
+    ["Cuinar junts", "Cocinar juntos", "Cooking together", "🍳"], ["Repartir-se les feines de casa", "Repartirse las tareas de casa", "Splitting the chores", "🧽"],
+    ["El compte en comú", "La cuenta conjunta", "A joint account", "🏦"], ["El Nadal amb la família de l'altre", "La Navidad con la familia del otro", "Christmas with the in-laws", "🎄"],
+    ["Els dinars amb els sogres", "Las comidas con los suegros", "Lunch with the in-laws", "👵"], ["Tenir mascota junts", "Tener mascota juntos", "Getting a pet together", "🐶"],
+    ["Tenir aficions diferents", "Tener aficiones distintas", "Having different hobbies", "🎨"], ["Fer plans sense la parella", "Hacer planes sin la pareja", "Plans without your partner", "🙋"],
+    ["La temperatura de casa", "La temperatura de casa", "The thermostat", "🌡️"], ["Dormir amb la tele engegada", "Dormir con la tele puesta", "Falling asleep with the TV on", "🌙"],
+    ["Les cartes d'amor", "Las cartas de amor", "Love letters", "💌"], ["Celebrar els aniversaris de parella", "Celebrar los aniversarios", "Celebrating anniversaries", "💍"],
+    ["Les cites setmanals", "Las citas semanales", "Weekly date night", "🗓️"], ["Ballar agafats", "Bailar agarrados", "Slow dancing", "💃"],
+    ["Fer les paus de seguida", "Hacer las paces enseguida", "Making up quickly", "🕊️"], ["Explicar-s'ho tot", "Contárselo todo", "Telling each other everything", "🗝️"],
+    ["Els regals cars", "Los regalos caros", "Expensive gifts", "💎"], ["Que condueixi l'altre", "Que conduzca el otro", "Letting the other one drive", "🚗"],
+    ["Viure junts", "Vivir juntos", "Living together", "🏠"]
+  ] }
+};
+const NADAL_MES = [
+  ["La carta als Reis", "La carta a los Reyes", "Letters to the Three Kings", "✉️"], ["El carbó de Reis", "El carbón de Reyes", "Getting coal from the Kings", "⚫"],
+  ["Els pijames de Nadal a joc", "Los pijamas navideños a juego", "Matching Christmas pyjamas", "👕"], ["Els Reis Mags", "Los Reyes Magos", "The Three Wise Men", "👑"],
+  ["El dinar de Nadal al restaurant", "La comida de Navidad en un restaurante", "Christmas lunch at a restaurant", "🍴"], ["Les sobres de Nadal", "Las sobras de Navidad", "Christmas leftovers", "🥡"],
+  ["Mirar «Sol a casa» per Nadal", "Ver «Solo en casa» en Navidad", "Watching Home Alone at Christmas", "🏠"], ["Els pessebres vivents", "Los belenes vivientes", "Living nativity scenes", "🐫"],
+  ["Les rebaixes de gener", "Las rebajas de enero", "The January sales", "🏷️"], ["El primer bany de l'any al mar", "El primer baño del año en el mar", "The New Year's Day sea swim", "🌊"],
+  ["La ressaca de l'1 de gener", "La resaca del 1 de enero", "New Year's Day hangovers", "🤕"], ["Anar de vermell per Cap d'Any", "Ir de rojo en Nochevieja", "Wearing red on New Year's Eve", "🔴"],
+  ["Que et toqui la fava del tortell", "Que te toque el haba del roscón", "Getting the bean in the king cake", "🫘"], ["Fer l'arbre l'1 de desembre", "Montar el árbol el 1 de diciembre", "Putting up the tree on 1 December", "🌲"],
+  ["El pare Noel", "Papá Noel", "Father Christmas", "🎅"]
+];
+(() => {
+  for (const [k, d] of Object.entries(NOUS)) {
+    DECKS[k] = { nom: d.t[0][0], e: d.e, d: d.t[0][1], cartes: d.c.map(c => [c[0], c[3], !!c[4]]) };
+    DECKS_TR.es[k] = d.t[1]; DECKS_TR.en[k] = d.t[2];
+    CARDS_TR.es[k] = d.c.map(c => c[1]); CARDS_TR.en[k] = d.c.map(c => c[2]);
+  }
+  NADAL_MES.forEach(c => { DECKS.nadal.cartes.push([c[0], c[3]]); CARDS_TR.es.nadal.push(c[1]); CARDS_TR.en.nadal.push(c[2]); });
+  const ord = ["nadal", "polemica", "colla", "feina", "calcotada", "parella", "tot", "musica", "taula", "lleure", "barreja", "propies"], o = {};
+  ord.forEach(k => o[k] = DECKS[k]); Object.keys(DECKS).forEach(k => delete DECKS[k]); Object.assign(DECKS, o);
+})();
 const I18N = {
   ca: {
     tag: "El joc de sobretaula per descobrir qui s'assembla a qui.",
@@ -672,7 +776,7 @@ function cartaOf(ref) {
   if (k === "p") { const c = propiaOf((S.sala.propies || [])[+i] || "?"); return { ...c, ct: t("ownct"), prop: true }; }
   const kk = DECKS[k] ? k : "tot", d = DECKS[kk], c = d.cartes[+i] || ["?", "❔"];
   const tr = CARDS_TR[LANG] && CARDS_TR[LANG][kk] && CARDS_TR[LANG][kk][+i];
-  return { nm: tr || c[0], em: c[1], ct: deckNom(kk), prop: kk === "musica" && +i >= 24 && +i < 44 };
+  return { nm: tr || c[0], em: c[1], ct: deckNom(kk), prop: (kk === "musica" && +i >= 24 && +i < 44) || !!c[2] };
 }
 // tria 20 targetes evitant les que aquest mòbil ja ha fet sortir en partides anteriors
 function triaCartes(deck) {
