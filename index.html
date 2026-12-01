@@ -54,6 +54,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 #app { height: 100%; max-width: 480px; margin: 0 auto; position: relative; }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px 18px 22px; overflow-y: auto; }
 .screen[hidden] { display: none; }
+.priv { margin-top: auto; padding-top: 18px; color: inherit; opacity: .6; }
 body:not(.llest) .screen, body:not(.llest) #langs { display: none; }
 body:not(.llest)::before { content: "Afins."; position: fixed; inset: 0; display: grid; place-items: center; font: 800 44px var(--display); color: var(--crema); opacity: .55; }
 .center { align-items: center; text-align: center; justify-content: flex-start; justify-content: safe center; }
@@ -224,6 +225,7 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
       <button class="big" type="submit" style="padding:14px 18px" data-i18n="entra"></button>
     </form>
     <p class="err" id="eCodi" role="status"></p>
+    <a class="small priv" id="aPriv" href="privacitat.html" data-i18n="priv"></a>
   </section>
 
   <!-- Invitació: qui arriba des d'un resultat compartit -->
@@ -557,6 +559,7 @@ const NADAL_MES = [
 })();
 const I18N = {
   ca: {
+    priv: "Privacitat",
     tag: "El joc de sobretaula per descobrir qui s'assembla a qui.",
     intro: "Cadascú llisca 20 targetes al seu mòbil: m'agrada o no. Al final surten les ànimes bessones de la taula, i qui no coincideix amb ningú.",
     crea: "Crea una partida", joinq: "Algú ja n'ha creat una? Escriu el codi:", codeph: "CODI", codeal: "Codi de la partida", entra: "Entra",
@@ -598,6 +601,7 @@ const I18N = {
     ad: "Publicitat", cvplayed: d => `Una taula ha jugat a «${d}»`, cvq: "I a la teva taula, qui s'assembla a qui?", cvcrea: "Crea la vostra partida", cvcode: "Tinc un codi per entrar", cvended: "Aquesta partida ja s'ha acabat.", cvpct: p => `Les ànimes bessones d'aquella taula van coincidir un ${p}%.`, eperm: "No tens permís per fer això en aquesta partida.", equota: "El joc té massa trànsit ara mateix. Torna-ho a provar d'aquí a una estona.", eauth: "No s'ha pogut iniciar la sessió. Torna-ho a provar.", elimit: "Acabes de crear una partida. Espera uns segons i torna-ho a provar.", eold: "Aquesta partida és d'una versió anterior del joc i ja no està disponible.", offline: "Sense connexió. Es reprendrà sol quan torni.", lobbyhint: "Si qui ha creat la partida no torna, en podeu crear una de nova.", anyskip: "Fa més de 10 minuts que dura: qualsevol de la taula pot mostrar els resultats."
   },
   es: {
+    priv: "Privacidad",
     tag: "El juego de sobremesa para descubrir quién se parece a quién.",
     intro: "Cada uno desliza 20 tarjetas en su móvil: me gusta o no. Al final salen las almas gemelas de la mesa, y quién no coincide con nadie.",
     crea: "Crear partida", joinq: "¿Alguien ya ha creado una? Escribe el código:", codeph: "CÓDIGO", codeal: "Código de la partida", entra: "Entrar",
@@ -639,6 +643,7 @@ const I18N = {
     ad: "Publicidad", cvplayed: d => `Una mesa ha jugado a «${d}»`, cvq: "Y en tu mesa, ¿quién se parece a quién?", cvcrea: "Cread vuestra partida", cvcode: "Tengo un código para entrar", cvended: "Esta partida ya ha terminado.", cvpct: p => `Las almas gemelas de aquella mesa coincidieron un ${p}%.`, eperm: "No tienes permiso para hacer esto en esta partida.", equota: "El juego tiene demasiado tráfico ahora mismo. Vuelve a intentarlo en un rato.", eauth: "No se ha podido iniciar la sesión. Vuelve a intentarlo.", elimit: "Acabas de crear una partida. Espera unos segundos y vuelve a intentarlo.", eold: "Esta partida es de una versión anterior del juego y ya no está disponible.", offline: "Sin conexión. Se reanudará sola cuando vuelva.", lobbyhint: "Si quien ha creado la partida no vuelve, podéis crear una nueva.", anyskip: "Hace más de 10 minutos que dura: cualquiera de la mesa puede mostrar los resultados."
   },
   en: {
+    priv: "Privacy",
     tag: "The after-dinner game that shows who's most alike.",
     intro: "Everyone swipes 20 cards on their phone: like it or not. At the end you'll see the table's soulmates, and who doesn't match anyone.",
     crea: "Start a game", joinq: "Someone already started one? Enter the code:", codeph: "CODE", codeal: "Game code", entra: "Join",
