@@ -9,10 +9,10 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233a1420%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22>🍷</text></svg>">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ca_ES">
-<meta property="og:url" content="https://afins-joc.github.io/">
+<meta property="og:url" content="https://afins.app/">
 <meta property="og:title" content="Afins · El joc de sobretaula">
 <meta property="og:description" content="Cadascú llisca al seu mòbil i al final surten les ànimes bessones de la taula.">
-<meta property="og:image" content="https://afins-joc.github.io/og.jpg">
+<meta property="og:image" content="https://afins.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Afins: targetes de m'agrada o no, i les ànimes bessones de la taula">
@@ -585,7 +585,7 @@ const I18N = {
     clash: n => `Aquí xoqueu (${n})`, noclash: "Cap discrepància. Sospitós…", close: "Tanca",
     imgsub: (d, n) => `${d} · ${n} a taula`, game: "Partida",
     twins: "Ànimes bessones", opposites: "Polos oposats", debate: "La gran discussió", alllike: "A tothom li agrada", mostliked: "El que més agrada", free: "Esperit lliure",
-    playat: "Juga-hi a afins-joc.github.io", sharetxt: (a, b, p) => `🍷 Ànimes bessones: ${a} i ${b} (${p}%)\n`, playit: "Juga-hi",
+    playat: "Juga-hi a afins.app", sharetxt: (a, b, p) => `🍷 Ànimes bessones: ${a} i ${b} (${p}%)\n`, playit: "Juga-hi",
     preparing: "Preparant la imatge…", saved: "Imatge desada: ara ja la pots enviar al grup.", copiedsum: "Resum copiat: enganxa'l al grup.",
     sharefail: "No s'ha pogut compartir des d'aquí. Fes una captura de pantalla.",
     yourtwin: "La teva ànima bessona", bothlist: s => `Us agrada a tots dos: ${s}.`, youropp: "El teu polo oposat", whole: "Amb tota la taula",
@@ -626,7 +626,7 @@ const I18N = {
     clash: n => `Aquí chocáis (${n})`, noclash: "Ni una discrepancia. Sospechoso…", close: "Cerrar",
     imgsub: (d, n) => `${d} · ${n} en la mesa`, game: "Partida",
     twins: "Almas gemelas", opposites: "Polos opuestos", debate: "El gran debate", alllike: "A todos les gusta", mostliked: "Lo que más gusta", free: "Espíritu libre",
-    playat: "Juega en afins-joc.github.io", sharetxt: (a, b, p) => `🍷 Almas gemelas: ${a} y ${b} (${p}%)\n`, playit: "Juega",
+    playat: "Juega en afins.app", sharetxt: (a, b, p) => `🍷 Almas gemelas: ${a} y ${b} (${p}%)\n`, playit: "Juega",
     preparing: "Preparando la imagen…", saved: "Imagen guardada: ya puedes enviarla al grupo.", copiedsum: "Resumen copiado: pégalo en el grupo.",
     sharefail: "No se ha podido compartir desde aquí. Haz una captura de pantalla.",
     yourtwin: "Tu alma gemela", bothlist: s => `Os gusta a los dos: ${s}.`, youropp: "Tu polo opuesto", whole: "Con toda la mesa",
@@ -667,7 +667,7 @@ const I18N = {
     clash: n => `Where you clash (${n})`, noclash: "Not a single disagreement. Suspicious…", close: "Close",
     imgsub: (d, n) => `${d} · ${n} at the table`, game: "Game",
     twins: "Soulmates", opposites: "Polar opposites", debate: "The big debate", alllike: "Everyone likes it", mostliked: "Most liked", free: "Free spirit",
-    playat: "Play at afins-joc.github.io", sharetxt: (a, b, p) => `🍷 Soulmates: ${a} & ${b} (${p}%)\n`, playit: "Play",
+    playat: "Play at afins.app", sharetxt: (a, b, p) => `🍷 Soulmates: ${a} & ${b} (${p}%)\n`, playit: "Play",
     preparing: "Preparing the image…", saved: "Image saved: now send it to the group.", copiedsum: "Summary copied: paste it in the group.",
     sharefail: "Couldn't share from here. Take a screenshot instead.",
     yourtwin: "Your soulmate", bothlist: s => `You both like: ${s}.`, youropp: "Your polar opposite", whole: "With the whole table",
@@ -1221,7 +1221,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") tancaParella
 $("s-res").addEventListener("click", e => { const el = e.target.closest("[data-pair]"); if (el) { const [x, y] = el.dataset.pair.split("|"); detallParella(x, y); } });
 
 /* Imatge dels resultats per enviar al grup */
-const SITE = "https://afins-joc.github.io";
+const SITE = "https://afins.app";
 async function imatgeResultats() {
   const R = calc(), W = 1080, H = 1350, c = document.createElement("canvas");
   c.width = W; c.height = H;
