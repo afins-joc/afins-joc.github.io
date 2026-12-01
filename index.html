@@ -770,6 +770,15 @@ const caduca = () => firebase.firestore.Timestamp.fromMillis(Date.now() + DIES30
 const ms = ts => (ts && ts.toMillis ? ts.toMillis() : 0);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 const salaRef = c => db.collection("sales").doc(c);
+// Comptadors d'us anonims: nomes sumen 1 a una xifra del dia, sense cap dada personal.
+// Mai bloquegen el joc: si fallen, es descarten.
+function compta(k) {
+  authReady.then(u => {
+    if (!u || !db) return;
+    const id = new Date().toISOString().slice(0, 10) + "_" + Math.floor(Math.random() * 10);
+    db.collection("estadistiques").doc(id).set({ [k]: firebase.firestore.FieldValue.increment(1) }, { merge: true }).catch(() => {});
+  }).catch(() => {});
+}
 
 /* ------------------ Estat ------------------ */
 const $ = id => document.getElementById(id);
@@ -964,7 +973,7 @@ $("fNom").addEventListener("submit", async e => {
       return;
     }
     S.v = 2; S.privat = priv; S.me = { id: uid, nom }; S.host = true;
-    saveMe();
+    saveMe(); compta("creades"); compta("jugadors");
     return obre();
   }
   if (S.v === 2) {
@@ -977,7 +986,7 @@ $("fNom").addEventListener("submit", async e => {
       $("eNom").textContent = t("ejoin"); return;
     }
     S.me = { id: uid, nom };
-    saveMe();
+    saveMe(); compta("jugadors");
     return obre();
   }
   const id = Math.random().toString(36).slice(2, 12);
@@ -1081,7 +1090,7 @@ function tancaPartida() {
   S.tancant = true;
   const upd = { estat: "resultats" };
   if (S.v === 2) { try { const top = calc().pairs[0]; if (top) upd.resum = Math.round(top.pct); } catch (e) {} }
-  salaRef(S.codi).update(upd).catch(err => { S.tancant = false; if (!(S.sala && S.sala.estat === "resultats")) avisa(err); });
+  salaRef(S.codi).update(upd).then(() => compta("acabades")).catch(err => { S.tancant = false; if (!(S.sala && S.sala.estat === "resultats")) avisa(err); });
 }
 $("bResultats").onclick = () => { S.resLocal = true; tancaPartida(); render(); };
 $("bNova").onclick = () => { S.unsub.forEach(u => u()); clearInterval(S.tic); S = { codi: null, deck: S.deck, me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [], v: 1, privat: null, resLocal: false, tancant: false }; lastScreen = null; history.replaceState(null, "", location.pathname); show("s-inici"); };
@@ -1272,6 +1281,7 @@ function linkConvit(top) {
   return `${SITE}/#${q.toString()}`;
 }
 $("bShare").onclick = async () => {
+  compta("compartides");
   const R = calc(), top = R.pairs[0];
   const text = (top ? t("sharetxt", top.a.nom, top.b.nom, top.pct) : "") + `${t("playit")}: ${linkConvit(top)}`;
   $("shMsg").textContent = t("preparing");
@@ -1465,12 +1475,13 @@ $("bConvit").onclick = () => {
 $("bCvCodi").onclick = () => { history.replaceState(null, "", location.pathname); show("s-inici"); setTimeout(() => $("iCodi").focus(), 50); };
 
 /* ------------------ Arrencada ------------------ */
+compta("visites");
 setTimeout(() => { if (!document.body.classList.contains("llest")) show("s-inici"); }, 10000);
 const hraw = location.hash.slice(1), h = hraw.toUpperCase();
 if (/^[A-Z]{4}$/.test(h)) entraCodi(h);
 else if (hraw.includes("=")) {
   const q = new URLSearchParams(hraw);
-  if (q.get("v")) convit({ deck: q.get("v"), a: q.get("a"), b: q.get("b"), p: q.get("p") });
+  if (q.get("v")) { compta("convits"); convit({ deck: q.get("v"), a: q.get("a"), b: q.get("b"), p: q.get("p") }); }
   else show("s-inici");
 } else show("s-inici");
 </script>
