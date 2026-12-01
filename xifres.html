@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afins · Xifres</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%233a1420%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22>📊</text></svg>">
+<style>
+:root { --vi: #3a1420; --vi2: #4a1a29; --crema: #fbf1e3; --mostassa: #f2b84b; --si: #5f9a5b; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--crema); background: var(--vi); }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 26px; margin: 0; }
+.sub { opacity: .65; font-size: 13px; margin: 2px 0 18px; }
+.rang { display: flex; gap: 6px; margin-bottom: 16px; }
+.rang button { flex: 1; background: none; border: 1px solid rgba(251,241,227,.3); color: var(--crema); border-radius: 99px; padding: 7px 0; font: inherit; cursor: pointer; }
+.rang button.on { background: var(--mostassa); color: var(--vi); border-color: var(--mostassa); font-weight: 700; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tile { background: var(--vi2); border-radius: 14px; padding: 12px; }
+.tile .n { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .l { font-size: 12px; opacity: .7; }
+.tile .d { font-size: 12px; color: var(--mostassa); margin-top: 2px; }
+h2 { font-size: 16px; margin: 26px 0 8px; }
+.ratios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ratios .tile .n { font-size: 22px; }
+.chart { background: var(--vi2); border-radius: 14px; padding: 14px 12px 8px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 140px; }
+.bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; height: 100%; }
+.bar i { display: block; width: 100%; max-width: 26px; background: var(--mostassa); border-radius: 4px 4px 0 0; min-height: 1px; }
+.bar.zero i { background: rgba(251,241,227,.15); }
+.bar span { font-size: 10px; opacity: .6; margin-top: 4px; white-space: nowrap; }
+.legend { font-size: 12px; opacity: .7; margin: 6px 0 0; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 6px 4px; text-align: right; border-bottom: 1px solid rgba(251,241,227,.1); }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; opacity: .7; font-size: 12px; }
+.err { background: #7a2a2a; padding: 12px; border-radius: 12px; display: none; }
+.nota { font-size: 12px; opacity: .55; margin-top: 22px; }
+@media (max-width: 480px) { .tile .n { font-size: 22px; } th, td { padding: 6px 2px; font-size: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Afins · Xifres</h1>
+  <p class="sub" id="sub">Carregant…</p>
+  <div class="rang">
+    <button data-d="1">Avui</button><button data-d="7" class="on">7 dies</button><button data-d="30">30 dies</button>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>Com funciona</h2>
+  <div class="ratios" id="ratios"></div>
+
+  <h2>Partides creades per dia</h2>
+  <div class="chart"><div class="bars" id="bars"></div><p class="legend" id="llegenda"></p></div>
+
+  <h2>Detall per dia</h2>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Dia</th><th>Visites</th><th>Creades</th><th>Acab.</th><th>Jug.</th><th>Comp.</th><th>Conv.</th></tr></thead>
+    <tbody id="taula"></tbody>
+  </table></div>
+  <p class="nota">Xifres anònimes, sumades per dia (hora UTC). Visites: cada vegada que s'obre el joc. Acab.: partides acabades. Jug.: jugadors. Comp.: resultats compartits. Conv.: visites que arriben des d'un resultat compartit. Es pot recarregar quan vulguis.</p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CAMPS = ["visites", "convits", "creades", "jugadors", "acabades", "compartides"];
+const $ = (id) => document.getElementById(id);
+const dia = (d) => d.toISOString().slice(0, 10);
+const fmt = (n) => n.toLocaleString("ca-ES");
+const pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "–");
+const dec = (a, b) => (b ? (a / b).toLocaleString("ca-ES", { maximumFractionDigits: 1 }) : "–");
+const curt = (s) => { const [y, m, d] = s.split("-"); return `${+d}/${+m}`; };
+
+let DADES = {}, DIES = 7;
+
+firebase.initializeApp({ apiKey: "AIzaSyDSkr4m8leVfbo_AgKdUv0ifBMYcIM4QKg", authDomain: "afins-731cb.firebaseapp.com", projectId: "afins-731cb" });
+const db = firebase.firestore();
+
+async function carrega() {
+  const desde = dia(new Date(Date.now() - 29 * 86400000));
+  const snap = await db.collection("estadistiques").where(firebase.firestore.FieldPath.documentId(), ">=", desde).get();
+  DADES = {};
+  snap.forEach((doc) => {
+    const d = doc.id.split("_")[0], x = doc.data();
+    DADES[d] = DADES[d] || Object.fromEntries(CAMPS.map((c) => [c, 0]));
+    for (const c of CAMPS) DADES[d][c] += typeof x[c] === "number" ? x[c] : 0;
+  });
+  $("sub").textContent = "Actualitzat a les " + new Date().toLocaleTimeString("ca-ES", { hour: "2-digit", minute: "2-digit" });
+  pinta();
+}
+
+function llista(n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(dia(new Date(Date.now() - i * 86400000)));
+  return out;
+}
+function suma(dies) {
+  const t = Object.fromEntries(CAMPS.map((c) => [c, 0]));
+  for (const d of dies) if (DADES[d]) for (const c of CAMPS) t[c] += DADES[d][c];
+  return t;
+}
+
+function pinta() {
+  const dies = llista(DIES), t = suma(dies);
+  const abans = suma(llista(DIES * 2).slice(0, DIES));
+  const delta = (c) => {
+    if (DIES === 30) return "";
+    const a = abans[c], b = t[c];
+    if (!a && !b) return "";
+    const txt = DIES === 1 ? "ahir" : "7 dies abans";
+    return `${txt}: ${fmt(a)}`;
+  };
+  const tiles = [["visites", "Visites"], ["creades", "Partides creades"], ["acabades", "Partides acabades"], ["jugadors", "Jugadors"], ["compartides", "Resultats compartits"], ["convits", "Visites des d'un compartit"]];
+  $("tiles").innerHTML = tiles.map(([c, l]) => `<div class="tile"><div class="n">${fmt(t[c])}</div><div class="l">${l}</div><div class="d">${delta(c)}</div></div>`).join("");
+
+  $("ratios").innerHTML = [
+    [pct(t.acabades, t.creades), "de les partides s'acaben"],
+    [dec(t.jugadors, t.creades), "jugadors per partida"],
+    [pct(t.compartides, t.acabades), "de les acabades es comparteixen"],
+  ].map(([n, l]) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+
+  const dies30 = DIES === 1 ? llista(7) : dies;
+  const max = Math.max(1, ...dies30.map((d) => (DADES[d] ? DADES[d].creades : 0)));
+  const cada = dies30.length > 10 ? 5 : 1;
+  $("bars").innerHTML = dies30.map((d, i) => {
+    const v = DADES[d] ? DADES[d].creades : 0;
+    const etiqueta = (dies30.length - 1 - i) % cada === 0 ? curt(d) : "";
+    return `<div class="bar${v ? "" : " zero"}" title="${curt(d)}: ${v} partides"><i style="height:${Math.max(1, (v / max) * 120)}px"></i><span>${etiqueta || "&nbsp;"}</span></div>`;
+  }).join("");
+  $("llegenda").textContent = `Màxim: ${fmt(max === 1 && !dies30.some((d) => DADES[d] && DADES[d].creades) ? 0 : max)} partides en un dia` + (DIES === 1 ? " · últims 7 dies" : "");
+
+  $("taula").innerHTML = dies.slice().reverse().map((d) => {
+    const x = DADES[d] || Object.fromEntries(CAMPS.map((c) => [c, 0]));
+    return `<tr><td>${curt(d)}</td><td>${fmt(x.visites)}</td><td>${fmt(x.creades)}</td><td>${fmt(x.acabades)}</td><td>${fmt(x.jugadors)}</td><td>${fmt(x.compartides)}</td><td>${fmt(x.convits)}</td></tr>`;
+  }).join("");
+}
+
+document.querySelectorAll(".rang button").forEach((b) => b.onclick = () => {
+  DIES = +b.dataset.d;
+  document.querySelectorAll(".rang button").forEach((x) => x.classList.toggle("on", x === b));
+  pinta();
+});
+
+carrega().catch((e) => {
+  $("err").style.display = "block";
+  $("err").textContent = "No s'han pogut llegir les xifres (" + (e.code || e.message) + "). Comprova que les regles amb els comptadors estiguin publicades.";
+  $("sub").textContent = "";
+});
+</script>
+</body>
+</html>
