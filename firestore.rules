@@ -1,5 +1,5 @@
 rules_version = '2';
-// Fase 1 - corregides (bloqueig de respostes despres de fet)
+// Fase 2 - corregides (bloqueig de respostes despres de fet)
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -59,21 +59,153 @@ service cloud.firestore {
         && (b.fet == false || b.resp.size() == s.cartes.size());
     }
 
-    // ---------- Permisos fase 1 ----------
+    // ---------- Utilitats v2 ----------
+    function autenticat() { return request.auth != null; }
+    function privatRef(c) { return /databases/$(database)/documents/sales/$(c)/privat/joc; }
+    function jugRef(c, u) { return /databases/$(database)/documents/sales/$(c)/jugadors/$(u); }
+    function limitRef(u)  { return /databases/$(database)/documents/limits/$(u); }
+    function participant(c) { return autenticat() && exists(jugRef(c, request.auth.uid)); }
+    function versio(d) { return d.get('v', 1); }
+    // Caducitat: el client posa ara + 30 dies; s'accepta un marge d'un dia pel rellotge del mobil
+    function caducaOk(d) {
+      return d.caduca is timestamp
+        && d.caduca > request.time + duration.value(29, 'd')
+        && d.caduca < request.time + duration.value(31, 'd');
+    }
+
+    // ---------- Partida v2 ----------
+    function limitOk() {
+      let u = request.auth.uid;
+      return existsAfter(limitRef(u))
+        && getAfter(limitRef(u)).data.ultima == request.time
+        && (!exists(limitRef(u))
+            || get(limitRef(u)).data.ultima < request.time - duration.value(20, 's'));
+    }
+    function salaV2CreaOk(codi) {
+      let d = request.resource.data;
+      return autenticat()
+        && d.keys().hasAll(['v', 'deck', 'estat', 'creada', 'host', 'n', 'caduca'])
+        && d.keys().hasOnly(['v', 'deck', 'estat', 'creada', 'host', 'n', 'caduca'])
+        && d.v == 2
+        && d.deck is string && d.deck.matches('[a-z]{2,16}')
+        && d.estat == 'espera'
+        && d.creada == request.time
+        && d.host == request.auth.uid
+        && d.n is int && d.n >= 8 && d.n <= 20
+        && caducaOk(d)
+        && existsAfter(privatRef(codi))
+        && existsAfter(jugRef(codi, request.auth.uid))
+        && limitOk();
+    }
+    function salaV2UpdOk(codi) {
+      let a = resource.data;
+      let b = request.resource.data;
+      let k = b.diff(a).affectedKeys();
+      return autenticat() && (
+        // Comencar: nomes el host, desant l'hora d'inici
+        (request.auth.uid == a.host
+          && a.estat == 'espera' && b.estat == 'jugant'
+          && k.hasOnly(['estat', 'inici']) && ('inici' in b) && b.inici == request.time)
+        ||
+        // Tancar: el host sempre; qualsevol participant passats 10 minuts de l'inici
+        (a.estat == 'jugant' && b.estat == 'resultats'
+          && k.hasOnly(['estat', 'resum'])
+          && (!('resum' in b) || (b.resum is int && b.resum >= 0 && b.resum <= 100))
+          && (request.auth.uid == a.host
+              || (participant(codi) && request.time > a.inici + duration.value(10, 'm'))))
+      );
+    }
+    function privatCreaOk(codi) {
+      let s = getAfter(salaRef(codi)).data;
+      let p = request.resource.data;
+      return autenticat()
+        && !exists(salaRef(codi))            // nomes dins el batch que crea la partida
+        && versio(s) == 2 && s.host == request.auth.uid
+        && p.keys().hasAll(['cartes', 'caduca'])
+        && p.keys().hasOnly(['cartes', 'propies', 'caduca'])
+        && caducaOk(p)
+        && p.cartes is list && p.cartes.size() == s.n
+        && ((s.deck == 'propies' && ('propies' in p)
+               && llistaOk(p.propies, reText(), 8, 30)
+               && llistaOk(p.cartes, rePropia(), 8, 20))
+            || (s.deck != 'propies' && !('propies' in p)
+               && llistaOk(p.cartes, reTema(), 8, 20)));
+    }
+
+    // ---------- Jugador v2 ----------
+    function jugV2CreaOk(codi, uid) {
+      let s = getAfter(salaRef(codi)).data;
+      let d = request.resource.data;
+      return autenticat() && request.auth.uid == uid
+        && versio(s) == 2
+        && (s.estat == 'espera'
+            || (s.estat == 'jugant' && request.time < s.inici + duration.value(10, 'm')))
+        && d.keys().hasAll(['nom', 'resp', 'fet', 't', 'caduca'])
+        && d.keys().hasOnly(['nom', 'resp', 'fet', 't', 'caduca'])
+        && d.nom is string && d.nom.matches(reNom()) && d.nom.trim().size() > 0
+        && d.resp == '' && d.fet == false
+        && d.t == request.time
+        && caducaOk(d);
+    }
+    function jugV2UpdOk(codi, uid) {
+      let s = get(salaRef(codi)).data;
+      let a = resource.data;
+      let b = request.resource.data;
+      return autenticat() && request.auth.uid == uid
+        && versio(s) == 2
+        && s.estat in ['jugant', 'resultats']
+        && a.fet == false                    // CORRECCIO: un cop acabat, respostes bloquejades
+        && b.diff(a).affectedKeys().hasOnly(['resp', 'fet'])
+        && b.resp is string && b.resp.matches('[10-]{0,20}')
+        && b.resp.size() <= s.n
+        && b.resp.matches(a.resp + '[10-]*')
+        && b.fet is bool
+        && (b.fet == false || b.resp.size() == s.n);
+    }
+    function limitEscriuOk(uid) {
+      let d = request.resource.data;
+      return autenticat() && request.auth.uid == uid
+        && d.keys().hasAll(['ultima', 'caduca'])
+        && d.keys().hasOnly(['ultima', 'caduca'])
+        && d.ultima == request.time
+        && caducaOk(d);
+    }
+
+    // ---------- Permisos de transicio (fase 2) ----------
     match /sales/{codi} {
-      allow get: if true;
+      allow get: if true;   // el joc antic no te sessio
       allow list: if false;
-      allow create: if codi.matches('[A-HJ-NP-Z]{4}') && salaV1Ok(request.resource.data);
-      allow update: if salaV1UpdOk();
+      allow create: if codi.matches('[A-HJ-NP-Z]{4}')
+        && (salaV1Ok(request.resource.data) || salaV2CreaOk(codi));
+      allow update: if (versio(resource.data) == 1 && salaV1UpdOk())
+                    || (versio(resource.data) == 2 && salaV2UpdOk(codi));
       allow delete: if false;
 
-      match /jugadors/{id} {
-        allow read: if true;  // el joc actual llegeix la llista de jugadors sense sessio
-        allow create: if get(salaRef(codi)).data.estat in ['espera', 'jugant']
-          && jugV1NouOk(id, request.resource.data);
-        allow update: if respV1Ok(get(salaRef(codi)).data);
+      match /privat/{doc} {
+        allow get: if doc == 'joc' && participant(codi);
+        allow create: if doc == 'joc' && privatCreaOk(codi);
+        allow list, update, delete: if false;
+      }
+
+      match /jugadors/{uid} {
+        allow get: if versio(get(salaRef(codi)).data) == 1
+                   || (autenticat() && (request.auth.uid == uid || participant(codi)));
+        allow list: if versio(get(salaRef(codi)).data) == 1 || participant(codi);
+        allow create: if (versio(getAfter(salaRef(codi)).data) == 1
+                           && getAfter(salaRef(codi)).data.estat in ['espera', 'jugant']
+                           && jugV1NouOk(uid, request.resource.data))
+                      || jugV2CreaOk(codi, uid);
+        allow update: if (versio(get(salaRef(codi)).data) == 1
+                           && respV1Ok(get(salaRef(codi)).data))
+                      || jugV2UpdOk(codi, uid);
         allow delete: if false;
       }
+    }
+
+    match /limits/{uid} {
+      allow get: if autenticat() && request.auth.uid == uid;
+      allow create, update: if limitEscriuOk(uid);
+      allow list, delete: if false;
     }
   }
 }
