@@ -1,27 +1,77 @@
 rules_version = '2';
+// Fase 1 - corregides (bloqueig de respostes despres de fet)
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Utilitats ----------
+    function salaRef(c) { return /databases/$(database)/documents/sales/$(c); }
+    function reTema()   { return '[a-z]{2,16}:[0-9]{1,3}'; }
+    function rePropia() { return 'p:[0-9]{1,2}'; }
+    function reText()   { return '[^\\x00-\\x1f\\x7f]{1,60}'; }
+    function reNom()    { return '[^\\x00-\\x1f\\x7f\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}]{1,16}'; }
+    // Valida TOTS els elements amb una sola expressio regular (cost constant).
+    // Els elements s'uneixen amb salts de linia; cap patro admet salts de linia, aixi que el text
+    // unit ha de tenir exactament size()-1 separadors: si algun element en tingues, no quadraria.
+    // (La validacio element per element superava el limit de 1.000 expressions: provat a l'emulador.)
+    function llistaOk(l, re, mn, mx) {
+      return l is list && l.size() >= mn && l.size() <= mx
+        && l.join('\n').matches('(' + re + ')(\\n(' + re + ')){' + string(l.size() - 1) + '}');
+    }
+
+    // ---------- Format antic (v1) ----------
+    function salaV1Ok(d) {
+      return d.keys().hasAll(['deck', 'cartes', 'estat', 'creada'])
+        && d.keys().hasOnly(['deck', 'cartes', 'estat', 'creada', 'propies'])
+        && d.deck is string && d.deck.matches('[a-z]{2,16}')
+        && ((d.deck == 'propies' && ('propies' in d)
+               && llistaOk(d.propies, reText(), 8, 30)
+               && llistaOk(d.cartes, rePropia(), 8, 20))
+            || (d.deck != 'propies' && !('propies' in d)
+               && llistaOk(d.cartes, reTema(), 8, 20)))
+        && d.estat == 'espera'
+        && d.creada == request.time;
+    }
+    function salaV1UpdOk() {
+      let a = resource.data;
+      let b = request.resource.data;
+      return b.diff(a).affectedKeys().hasOnly(['estat'])
+        && ((a.estat == 'espera' && b.estat == 'jugant')
+            || (a.estat == 'jugant' && b.estat == 'resultats'));
+    }
+    function jugV1NouOk(id, d) {
+      return id.matches('[a-z0-9]{1,20}')
+        && d.keys().hasAll(['nom', 'resp', 'fet', 't'])
+        && d.keys().hasOnly(['nom', 'resp', 'fet', 't'])
+        && d.nom is string && d.nom.matches(reNom()) && d.nom.trim().size() > 0
+        && d.resp == '' && d.fet == false
+        && d.t == request.time;
+    }
+    function respV1Ok(s) {
+      let a = resource.data;
+      let b = request.resource.data;
+      return s.estat in ['jugant', 'resultats']
+        && a.fet == false                    // CORRECCIO: un cop acabat, respostes bloquejades
+        && b.diff(a).affectedKeys().hasOnly(['resp', 'fet'])
+        && b.resp is string && b.resp.matches('[10-]{0,20}')
+        && b.resp.size() <= s.cartes.size()
+        && b.resp.matches(a.resp + '[10-]*')
+        && b.fet is bool
+        && (b.fet == false || b.resp.size() == s.cartes.size());
+    }
+
+    // ---------- Permisos fase 1 ----------
     match /sales/{codi} {
-      allow read: if true;
-      allow create: if codi.matches('[A-Z]{4}')
-        && request.resource.data.keys().hasOnly(['deck','cartes','estat','creada','propies'])
-        && (!('propies' in request.resource.data) || (request.resource.data.propies is list && request.resource.data.propies.size() <= 30))
-        && request.resource.data.estat == 'espera'
-        && request.resource.data.cartes is list && request.resource.data.cartes.size() <= 40
-        && request.resource.data.creada == request.time;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estat'])
-        && request.resource.data.estat in ['espera','jugant','resultats'];
+      allow get: if true;
+      allow list: if false;
+      allow create: if codi.matches('[A-HJ-NP-Z]{4}') && salaV1Ok(request.resource.data);
+      allow update: if salaV1UpdOk();
       allow delete: if false;
+
       match /jugadors/{id} {
-        allow read: if true;
-        allow create: if request.resource.data.keys().hasOnly(['nom','resp','fet','t'])
-          && request.resource.data.nom is string
-          && request.resource.data.nom.size() > 0 && request.resource.data.nom.size() <= 16
-          && request.resource.data.resp == '' && request.resource.data.fet == false
-          && request.resource.data.t == request.time;
-        allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resp','fet'])
-          && request.resource.data.resp is string && request.resource.data.resp.size() <= 40
-          && request.resource.data.fet is bool;
+        allow read: if true;  // el joc actual llegeix la llista de jugadors sense sessio
+        allow create: if get(salaRef(codi)).data.estat in ['espera', 'jugant']
+          && jugV1NouOk(id, request.resource.data);
+        allow update: if respV1Ok(get(salaRef(codi)).data);
         allow delete: if false;
       }
     }
