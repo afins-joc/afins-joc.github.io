@@ -16,7 +16,7 @@ h1 { font-size: 26px; margin: 0; }
 .rang { display: flex; gap: 6px; margin-bottom: 16px; }
 .rang button { flex: 1; background: none; border: 1px solid rgba(251,241,227,.3); color: var(--crema); border-radius: 99px; padding: 7px 0; font: inherit; cursor: pointer; }
 .rang button.on { background: var(--mostassa); color: var(--vi); border-color: var(--mostassa); font-weight: 700; }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .tile { background: var(--vi2); border-radius: 14px; padding: 12px; }
 .tile .n { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .tile .l { font-size: 12px; opacity: .7; }
@@ -67,7 +67,7 @@ th { font-weight: 600; opacity: .7; font-size: 12px; }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const CAMPS = ["visites", "convits", "creades", "jugadors", "acabades", "compartides"];
+const CAMPS = ["visites", "convits", "creades", "jugadors", "acabades", "compartides", "invitacions", "avisos"];
 const $ = (id) => document.getElementById(id);
 const dia = (d) => d.toISOString().slice(0, 10);
 const fmt = (n) => n.toLocaleString("ca-ES");
@@ -114,7 +114,7 @@ function pinta() {
     const txt = DIES === 1 ? "ahir" : "7 dies abans";
     return `${txt}: ${fmt(a)}`;
   };
-  const tiles = [["visites", "Visites"], ["creades", "Partides creades"], ["acabades", "Partides acabades"], ["jugadors", "Jugadors"], ["compartides", "Resultats compartits"], ["convits", "Visites des d'un compartit"]];
+  const tiles = [["visites", "Visites"], ["creades", "Partides creades"], ["acabades", "Partides acabades"], ["jugadors", "Jugadors"], ["invitacions", "Partides enviades al grup"], ["avisos", "Avisos al grup en acabar"], ["compartides", "Resultats compartits"], ["convits", "Visites des d'un compartit"]];
   $("tiles").innerHTML = tiles.map(([c, l]) => `<div class="tile"><div class="n">${fmt(t[c])}</div><div class="l">${l}</div><div class="d">${delta(c)}</div></div>`).join("");
 
   $("ratios").innerHTML = [

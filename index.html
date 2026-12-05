@@ -100,6 +100,10 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 .hud { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
 .hud .brand { font-family: var(--display); font-size: 26px; }
 .hud .brand span { color: var(--mostassa); }
+.hud .brand small { font-family: var(--sans, inherit); font-size: 13px; font-weight: 800; letter-spacing: 2px; opacity: .6; margin-left: 6px; }
+.sofar { font-size: 14px; font-weight: 700; color: #f3dcc6; margin: -4px 0 2px; text-align: center; }
+.avisa { background: #25d366; color: #0b3d1f; box-shadow: 0 5px 0 #168a42; }
+.avisa:active { box-shadow: 0 2px 0 #168a42; }
 .bar { height: 7px; border-radius: 7px; background: rgba(251,241,225,.14); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--mostassa); border-radius: 7px; transition: width .3s; }
 .stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
@@ -271,6 +275,7 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
 
   <!-- Sala d'espera -->
   <section class="screen center" id="s-sala">
+    <h2 id="salaTitol" style="font-size:30px;margin:0" hidden data-i18n="sharetitle"></h2>
     <div class="codebox">
       <div id="qr" role="img" data-i18n-al="qral"></div>
       <div style="text-align:left">
@@ -283,12 +288,13 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
     <div class="count" id="salaCount"></div>
     <div class="people" id="salaPeople"></div>
     <p class="small" id="salaInfo"></p>
-    <button class="big" id="bComenca" hidden data-i18n="start"></button>
+    <button class="big avisa" id="bEnvia" hidden data-i18n="sendgroup"></button>
+    <button class="big" id="bComenca" hidden></button>
   </section>
 
   <!-- Joc -->
   <section class="screen" id="s-joc">
-    <div class="hud"><div class="brand">Afins<span>.</span></div><div id="jocN">1/20</div></div>
+    <div class="hud"><div class="brand">Afins<span>.</span><small id="jocCodi"></small></div><div id="jocN">1/20</div></div>
     <div class="bar"><i id="jocBar"></i></div>
     <div class="stage" id="stage"></div>
     <div class="actions">
@@ -302,8 +308,9 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
   <!-- Esperant la resta -->
   <section class="screen center" id="s-fet">
     <div class="plates" aria-hidden="true"><span>⏳</span></div>
-    <h2 style="font-size:34px" data-i18n="done"></h2>
+    <h2 style="font-size:34px" id="fetTitol" data-i18n="done"></h2>
     <p class="tag" id="fetInfo"></p>
+    <button class="big avisa" id="bAvisa1" hidden data-i18n="notify"></button>
     <div class="people" id="fetPeople"></div>
     <button class="big" id="bResultats" hidden data-i18n="showres"></button>
     <p class="small" id="fetHost"></p>
@@ -313,10 +320,12 @@ input.code { text-transform: uppercase; letter-spacing: 6px; text-align: center;
   <!-- Resultats -->
   <section class="screen res" id="s-res">
     <h2 data-i18n="results"></h2>
+    <p class="sofar" id="resSoFar" hidden></p>
     <div class="tabs"><button data-t="tu" aria-pressed="true" data-i18n="ttu"></button><button data-t="mapa" aria-pressed="false" data-i18n="tmapa"></button><button data-t="taula" aria-pressed="false" data-i18n="ttaula"></button></div>
     <div id="resTu" style="display:flex;flex-direction:column;gap:12px"></div>
     <div id="resMapa" style="display:none;flex-direction:column;gap:12px"></div>
     <div id="resTaula" style="display:none;flex-direction:column;gap:12px"></div>
+    <button class="big avisa" id="bAvisa2" hidden data-i18n="notify"></button>
     <button class="shareres" id="bShare" data-i18n="share"></button>
     <p class="shmsg" id="shMsg" role="status"></p>
     <div class="ad" id="adRes" hidden></div>
@@ -569,8 +578,14 @@ const I18N = {
     ownmin: n => `${n} de 8 com a mínim. Si no hi poses emoji, el joc en tria un.`,
     owncount: n => `${n} targetes${n > 20 ? ": a cada partida en sortiran 20" : ""}.`,
     ownerr: "Calen almenys 8 targetes diferents, una per línia.", savedlbl: "Les teves llistes desades:", listname: "Nom de la llista (p. ex. Colla del poble)", save: "Desa", savedok: n => `Llista «${n}» desada.`, needname: "Posa un nom a la llista per desar-la.", needlines: "Escriu alguna targeta abans de desar.", delq: "Esborra", delok: n => `Llista «${n}» esborrada.`, cont: "Continua", back: "Enrere",
-    nameq: "Com et dius?", nameinfo: "Així sabran qui és qui als resultats.", namehost: "Ets qui obre la partida: tu decidiràs quan comença.", nameph: "El teu nom", go: "Som-hi",
+    nameq: "Com et dius?", nameinfo: "Així sabran qui és qui als resultats.", namehost: "Ets qui obre la partida. Després l'enviaràs al grup.", nameph: "El teu nom", go: "Som-hi",
     qral: "Codi QR per entrar a la partida", copy: "Copia l'enllaç", copied: "Copiat!", copyhand: "Copia'l a mà",
+    sharetitle: "Partida creada!", shareinfo: "Envia-la al grup: cadascú hi pot jugar quan vulgui durant 48 hores, i els resultats es van omplint a mesura que la gent acaba.",
+    sendgroup: "📲 Envia-la al grup", playnow: "Comença a jugar", inplay: n => `Hi han entrat: ${n}`,
+    notify: "📲 Avisa el grup", firstdone: "Has acabat el primer!", firstinfo: "Quan algú més acabi, veuràs amb qui coincideixes. Avisa el grup perquè s'hi animin!",
+    sofar: (f, n) => `De moment han acabat ${f} de ${n}.`, allfinished: "Tothom ha acabat.", openuntil: d => `Oberta fins ${d}.`,
+    invitetxt: l => `🍷 Juguem a Afins? Cadascú des del seu mòbil, quan vulgui. Al final veurem qui s'assembla a qui 👀\n${l}`,
+    notifytxt: (w, p, l) => w ? `Ja he jugat a Afins! De moment coincideixo un ${p}% amb ${w} 👀 Qui s'atreveix?\n${l}` : `Ja he jugat a Afins! A veure qui coincideix més amb mi 👀\n${l}`,
     attable: n => `A taula: ${n}`, start: "Comença",
     salahost1: "Ensenya el QR a la resta de la taula. Quan hi hagi almenys dues persones, ja podreu començar.",
     salahost2: "Quan hi sigui tothom, prem Comença.", salawait: "Esperant que qui ha creat la partida la comenci…",
@@ -611,8 +626,14 @@ const I18N = {
     ownmin: n => `${n} de 8 como mínimo. Si no pones emoji, el juego elige uno.`,
     owncount: n => `${n} tarjetas${n > 20 ? ": en cada partida saldrán 20" : ""}.`,
     ownerr: "Hacen falta al menos 8 tarjetas distintas, una por línea.", savedlbl: "Tus listas guardadas:", listname: "Nombre de la lista (p. ej. Los del pueblo)", save: "Guardar", savedok: n => `Lista «${n}» guardada.`, needname: "Ponle un nombre a la lista para guardarla.", needlines: "Escribe alguna tarjeta antes de guardar.", delq: "Borrar", delok: n => `Lista «${n}» borrada.`, cont: "Continuar", back: "Atrás",
-    nameq: "¿Cómo te llamas?", nameinfo: "Así sabrán quién es quién en los resultados.", namehost: "Tú abres la partida: decidirás cuándo empieza.", nameph: "Tu nombre", go: "¡Vamos!",
+    nameq: "¿Cómo te llamas?", nameinfo: "Así sabrán quién es quién en los resultados.", namehost: "Tú abres la partida. Después la enviarás al grupo.", nameph: "Tu nombre", go: "¡Vamos!",
     qral: "Código QR para entrar en la partida", copy: "Copiar enlace", copied: "¡Copiado!", copyhand: "Cópialo a mano",
+    sharetitle: "¡Partida creada!", shareinfo: "Envíala al grupo: cada uno puede jugar cuando quiera durante 48 horas, y los resultados se van llenando a medida que la gente termina.",
+    sendgroup: "📲 Envíala al grupo", playnow: "Empieza a jugar", inplay: n => `Han entrado: ${n}`,
+    notify: "📲 Avisa al grupo", firstdone: "¡Has terminado el primero!", firstinfo: "Cuando alguien más termine, verás con quién coincides. ¡Avisa al grupo para que se animen!",
+    sofar: (f, n) => `De momento han terminado ${f} de ${n}.`, allfinished: "Todos han terminado.", openuntil: d => `Abierta hasta ${d}.`,
+    invitetxt: l => `🍷 ¿Jugamos a Afins? Cada uno desde su móvil, cuando quiera. Al final veremos quién se parece a quién 👀\n${l}`,
+    notifytxt: (w, p, l) => w ? `¡Ya he jugado a Afins! De momento coincido un ${p}% con ${w} 👀 ¿Quién se atreve?\n${l}` : `¡Ya he jugado a Afins! A ver quién coincide más conmigo 👀\n${l}`,
     attable: n => `En la mesa: ${n}`, start: "Empezar",
     salahost1: "Enseña el QR al resto de la mesa. Cuando haya al menos dos personas, ya podréis empezar.",
     salahost2: "Cuando estéis todos, pulsa Empezar.", salawait: "Esperando a que quien ha creado la partida la empiece…",
@@ -653,8 +674,14 @@ const I18N = {
     ownmin: n => `${n} of at least 8. No emoji? The game picks one.`,
     owncount: n => `${n} cards${n > 20 ? ": each game will use 20" : ""}.`,
     ownerr: "You need at least 8 different cards, one per line.", savedlbl: "Your saved lists:", listname: "List name (e.g. Uni friends)", save: "Save", savedok: n => `List "${n}" saved.`, needname: "Give the list a name to save it.", needlines: "Write some cards before saving.", delq: "Delete", delok: n => `List "${n}" deleted.`, cont: "Continue", back: "Back",
-    nameq: "What's your name?", nameinfo: "So everyone knows who's who in the results.", namehost: "You're the host: you decide when it starts.", nameph: "Your name", go: "Let's go",
+    nameq: "What's your name?", nameinfo: "So everyone knows who's who in the results.", namehost: "You're opening the game. Next you'll send it to the group.", nameph: "Your name", go: "Let's go",
     qral: "QR code to join the game", copy: "Copy link", copied: "Copied!", copyhand: "Copy it by hand",
+    sharetitle: "Game created!", shareinfo: "Send it to the group: everyone can play whenever they like for 48 hours, and the results fill in as people finish.",
+    sendgroup: "📲 Send it to the group", playnow: "Start playing", inplay: n => `Joined so far: ${n}`,
+    notify: "📲 Tell the group", firstdone: "You finished first!", firstinfo: "As soon as someone else finishes, you'll see who you match with. Nudge the group so they join in!",
+    sofar: (f, n) => `So far ${f} of ${n} have finished.`, allfinished: "Everyone has finished.", openuntil: d => `Open until ${d}.`,
+    invitetxt: l => `🍷 Fancy a game of Afins? Everyone on their own phone, whenever they like. Then we'll see who's most alike 👀\n${l}`,
+    notifytxt: (w, p, l) => w ? `I've played Afins! So far I'm a ${p}% match with ${w} 👀 Who's next?\n${l}` : `I've played Afins! Let's see who matches me best 👀\n${l}`,
     attable: n => `At the table: ${n}`, start: "Start",
     salahost1: "Show the QR to the rest of the table. Once there are at least two of you, you can start.",
     salahost2: "When everyone's in, tap Start.", salawait: "Waiting for the host to start the game…",
@@ -770,7 +797,7 @@ const authReady = new Promise(res => {
   auth.onAuthStateChanged(u => { if (u) fi(u.uid); else auth.signInAnonymously().catch(() => fi(null)); });
   setTimeout(() => fi(null), 15000);
 });
-const DIES30 = 30 * 24 * 3600 * 1000, MIN10 = 10 * 60 * 1000;
+const DIES30 = 30 * 24 * 3600 * 1000, MIN10 = 10 * 60 * 1000, H48 = 48 * 3600 * 1000;
 const caduca = () => firebase.firestore.Timestamp.fromMillis(Date.now() + DIES30);
 const ms = ts => (ts && ts.toMillis ? ts.toMillis() : 0);
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
@@ -788,7 +815,7 @@ function compta(k) {
 /* ------------------ Estat ------------------ */
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let S = { codi: null, deck: "nadal", me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [], v: 1, privat: null, resLocal: false, tancant: false };
+let S = { codi: null, deck: "nadal", me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [], v: 1, privat: null, resLocal: false, tancant: false, jugant: false };
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 // Avisos visibles en lloc d'errors silenciosos
 let avisT = null;
@@ -917,7 +944,8 @@ async function entraCodi(c) {
     if (!UID) { $("eCodi").textContent = t("eauth"); show("s-inici"); return; }
     const mine = await salaRef(c).collection("jugadors").doc(UID).get().catch(() => null);
     if (mine && mine.exists) { S.codi = c; S.v = 2; S.me = { id: UID, nom: mine.data().nom }; S.host = d0.host === UID; saveMe(); return obre(); }
-    const oberta = d0.estat === "espera" || (d0.estat === "jugant" && Date.now() < ms(d0.inici) + MIN10);
+    // Es pot entrar mentre la partida no s'ha tancat i fins a 48 hores despres de crear-la
+    const oberta = (d0.estat === "espera" || d0.estat === "jugant") && Date.now() < ms(d0.creada) + H48;
     if (!oberta) { history.replaceState(null, "", location.pathname); return convit({ deck: d0.deck, p: d0.resum, ended: true }); }
     S.codi = c; S.v = 2; S.host = false;
     $("nomInfo").textContent = t("nameinfo");
@@ -964,7 +992,7 @@ $("fNom").addEventListener("submit", async e => {
       try { ex = await salaRef(c).get(); } catch (err) { continue; } // codi d'una partida antiga: ocupat
       if (ex.exists) continue;
       const b = db.batch();
-      b.set(salaRef(c), { v: 2, deck: S.deck, estat: "espera", creada: TS(), host: uid, n: cartes.length, caduca: caduca() });
+      b.set(salaRef(c), { v: 2, deck: S.deck, estat: "jugant", creada: TS(), inici: TS(), host: uid, n: cartes.length, caduca: caduca() });
       b.set(salaRef(c).collection("privat").doc("joc"), priv);
       b.set(salaRef(c).collection("jugadors").doc(uid), { nom, resp: "", fet: false, t: TS(), caduca: caduca() });
       b.set(db.collection("limits").doc(uid), { ultima: TS(), caduca: caduca() });
@@ -985,7 +1013,7 @@ $("fNom").addEventListener("submit", async e => {
     if (!uid) { $("eNom").textContent = t("eauth"); return; }
     try { await salaRef(S.codi).collection("jugadors").doc(uid).set({ nom, resp: "", fet: false, t: TS(), caduca: caduca() }); }
     catch (err) {
-      // Si ja no s'hi pot entrar (acabada o mes de 10 minuts), es mostra la invitacio
+      // Si ja no s'hi pot entrar (tancada o mes de 48 hores), es mostra la invitacio
       const s = await salaRef(S.codi).get().catch(() => null);
       if (err && err.code === "permission-denied" && s && s.exists && s.data().estat !== "espera") { history.replaceState(null, "", location.pathname); return convit({ deck: s.data().deck, p: s.data().resum, ended: true }); }
       $("eNom").textContent = t("ejoin"); return;
@@ -1039,13 +1067,68 @@ async function obre() {
 let lastScreen = null;
 function render() {
   if (!S.sala || !S.me) return;
+  if (S.v !== 2) return renderV1();
   const est = S.sala.estat, me = S.jugadors.find(j => j.id === S.me.id);
   if (!S.sala.cartes) return; // encara no tenim les dades privades
+  const total = S.sala.cartes.length, n = S.jugadors.length;
+  const jo = (me && me.fet) || S.i >= total;
+  const fets = S.jugadors.filter(j => j.fet && j.id !== S.me.id).length + (jo ? 1 : 0);
+  let target;
+  if (est === "resultats") target = "s-res";
+  else if (est === "espera") target = "s-sala"; // partida creada amb la versio anterior (amb sala d'espera)
+  else if (jo) target = fets >= 2 ? "s-res" : "s-fet";
+  else if (S.host && !S.jugant && S.i === 0) target = "s-sala";
+  else target = "s-joc";
+  if (target !== lastScreen) {
+    show(target); lastScreen = target;
+    if (target === "s-joc") renderCards();
+  }
+  $("jocCodi").textContent = S.codi;
+  if (target === "s-sala") {
+    const nova = est !== "espera";
+    $("salaTitol").hidden = !nova;
+    $("salaCodi").textContent = S.codi;
+    $("salaLink").textContent = linkSala(S.codi).replace(/^https?:\/\//, "");
+    drawQR();
+    $("salaCount").textContent = nova ? t("inplay", n) : t("attable", n);
+    $("salaPeople").innerHTML = S.jugadors.map(j => `<span class="pp ${j.id === S.me.id ? "me" : ""}">${esc(j.nom)}</span>`).join("");
+    $("bEnvia").hidden = !nova;
+    $("bComenca").hidden = !S.host;
+    $("bComenca").textContent = nova ? t("playnow") : t("start");
+    $("bComenca").className = nova ? "ghost" : "big";
+    $("bComenca").disabled = !nova && n < 2;
+    $("salaInfo").textContent = nova ? t("shareinfo") : S.host ? (n < 2 ? t("salahost1") : t("salahost2")) : t("salawait");
+  }
+  if (target === "s-fet") {
+    $("fetTitol").textContent = t("firstdone");
+    $("fetInfo").textContent = t("firstinfo");
+    $("bAvisa1").hidden = !obertaPartida();
+    $("bResultats").hidden = true;
+    $("fetHost").textContent = "";
+    $("fetPeople").innerHTML = S.jugadors.map(j => `<span class="pp ${j.id === S.me.id ? "me" : ""} ${j.fet ? "done" : ""}">${esc(j.nom)}</span>`).join("");
+    anunci("adFet");
+  }
+  if (target === "s-res") {
+    const f = S.jugadors.filter(j => j.fet).length;
+    $("resSoFar").hidden = false;
+    $("resSoFar").textContent = (f < n ? t("sofar", f, n) : t("allfinished")) + (obertaPartida() ? " " + t("openuntil", fiPartida()) : "");
+    $("bAvisa2").hidden = !obertaPartida();
+    renderRes();
+  }
+}
+const obertaPartida = () => S.sala && S.sala.estat !== "resultats" && Date.now() < (ms(S.sala.creada) || Date.now()) + H48;
+function fiPartida() {
+  const d = new Date((ms(S.sala.creada) || Date.now()) + H48);
+  try { return d.toLocaleString(LANG === "ca" ? "ca-ES" : LANG === "es" ? "es-ES" : "en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" }); } catch (e) { return d.toLocaleString(); }
+}
+// Partides antigues (sense sessio): sala d'espera i tancament com sempre
+function renderV1() {
+  const est = S.sala.estat, me = S.jugadors.find(j => j.id === S.me.id);
+  if (!S.sala.cartes) return;
   const total = S.sala.cartes.length, fets = S.jugadors.filter(j => j.fet).length;
   const totsFets = S.jugadors.length >= 2 && fets === S.jugadors.length;
-  const passats10 = S.v === 2 && est === "jugant" && Date.now() > ms(S.sala.inici) + MIN10;
-  if (est === "jugant" && totsFets) S.resLocal = true; // un cop vistos, els resultats no es tornen a amagar
-  if (est === "jugant" && totsFets && (S.host || passats10)) tancaPartida();
+  if (est === "jugant" && totsFets) S.resLocal = true;
+  if (est === "jugant" && totsFets && S.host) tancaPartida();
   let target;
   if (est === "resultats" || S.resLocal) target = "s-res";
   else if (est === "jugant") target = (me && me.fet) || S.i >= total ? "s-fet" : "s-joc";
@@ -1053,7 +1136,6 @@ function render() {
   if (target !== lastScreen) {
     show(target); lastScreen = target;
     if (target === "s-joc") renderCards();
-    if (target === "s-res") renderRes();
   }
   if (target === "s-sala") {
     $("salaCodi").textContent = S.codi;
@@ -1061,21 +1143,21 @@ function render() {
     drawQR();
     $("salaCount").textContent = t("attable", S.jugadors.length);
     $("salaPeople").innerHTML = S.jugadors.map(j => `<span class="pp ${j.id === S.me.id ? "me" : ""}">${esc(j.nom)}</span>`).join("");
-    $("bComenca").hidden = !S.host;
+    $("bComenca").hidden = !S.host; $("bComenca").textContent = t("start"); $("bComenca").className = "big";
+    $("salaTitol").hidden = true; $("bEnvia").hidden = true;
     $("bComenca").disabled = S.jugadors.length < 2;
-    $("salaInfo").textContent = S.host
-      ? (S.jugadors.length < 2 ? t("salahost1") : t("salahost2"))
-      : t("salawait") + (S.v === 2 && Date.now() - ms(S.sala.creada) > 5 * 60 * 1000 ? " " + t("lobbyhint") : "");
+    $("salaInfo").textContent = S.host ? (S.jugadors.length < 2 ? t("salahost1") : t("salahost2")) : t("salawait");
   }
   if (target === "s-fet") {
+    $("fetTitol").textContent = t("done"); $("bAvisa1").hidden = true;
     $("fetInfo").textContent = fets >= S.jugadors.length ? t("allin") : t("waitn", fets, S.jugadors.length);
     anunci("adFet");
     $("fetPeople").innerHTML = S.jugadors.map(j => `<span class="pp ${j.id === S.me.id ? "me" : ""} ${j.fet ? "done" : ""}">${esc(j.nom)}</span>`).join("");
-    $("bResultats").hidden = !(S.host || passats10);
+    $("bResultats").hidden = !S.host;
     $("bResultats").disabled = fets < 2;
-    $("fetHost").textContent = S.host ? t("hostskip") : passats10 ? t("anyskip") : "";
+    $("fetHost").textContent = S.host ? t("hostskip") : "";
   }
-  if (target === "s-res") renderRes();
+  if (target === "s-res") { $("resSoFar").hidden = true; $("bAvisa2").hidden = true; renderRes(); }
 }
 function drawQR() {
   if ($("qr").dataset.c === S.codi) return;
@@ -1088,7 +1170,28 @@ $("bCopia").onclick = async () => {
   catch (e) { $("bCopia").textContent = t("copyhand"); }
   setTimeout(() => $("bCopia").textContent = t("copy"), 1800);
 };
-$("bComenca").onclick = () => salaRef(S.codi).update(S.v === 2 ? { estat: "jugant", inici: TS() } : { estat: "jugant" }).catch(avisa);
+$("bComenca").onclick = () => {
+  if (S.v === 2 && S.sala && S.sala.estat === "jugant") { S.jugant = true; return render(); }
+  salaRef(S.codi).update(S.v === 2 ? { estat: "jugant", inici: TS() } : { estat: "jugant" }).catch(avisa);
+};
+// Comparteix un text pel menu del mobil o, si no n'hi ha, obre WhatsApp
+async function enviaText(text) {
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+$("bEnvia").onclick = () => { compta("invitacions"); S.jugant = true; render(); enviaText(t("invitetxt", linkSala(S.codi))); };
+function avisaGrup() {
+  compta("avisos");
+  let w = null, p = 0;
+  try {
+    const R = calc(), me = R.P.find(x => x.id === S.me.id);
+    const best = me && R.pairs.filter(x => x.a === me || x.b === me).sort((a, b) => b.pct - a.pct)[0];
+    if (best) { w = (best.a === me ? best.b : best.a).nom; p = best.pct; }
+  } catch (e) {}
+  enviaText(t("notifytxt", w, p, linkSala(S.codi)));
+}
+$("bAvisa1").onclick = avisaGrup;
+$("bAvisa2").onclick = avisaGrup;
 // Tanca la partida una sola vegada (host, o qualsevol participant passats 10 minuts)
 function tancaPartida() {
   if (S.tancant || !S.sala || S.sala.estat !== "jugant") return;
@@ -1098,7 +1201,7 @@ function tancaPartida() {
   salaRef(S.codi).update(upd).then(() => compta("acabades")).catch(err => { S.tancant = false; if (!(S.sala && S.sala.estat === "resultats")) avisa(err); });
 }
 $("bResultats").onclick = () => { S.resLocal = true; tancaPartida(); render(); };
-$("bNova").onclick = () => { S.unsub.forEach(u => u()); clearInterval(S.tic); S = { codi: null, deck: S.deck, me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [], v: 1, privat: null, resLocal: false, tancant: false }; lastScreen = null; history.replaceState(null, "", location.pathname); show("s-inici"); };
+$("bNova").onclick = () => { S.unsub.forEach(u => u()); clearInterval(S.tic); S = { codi: null, deck: S.deck, me: null, host: false, sala: null, jugadors: [], resp: "", i: 0, unsub: [], v: 1, privat: null, resLocal: false, tancant: false, jugant: false }; lastScreen = null; history.replaceState(null, "", location.pathname); show("s-inici"); };
 
 /* ------------------ Joc ------------------ */
 function cardEl(idx, pos, back) {
@@ -1157,6 +1260,7 @@ function vota(v) {
   try { localStorage.setItem("afins-r-" + S.codi, S.resp); } catch (e) {}
   // al servidor: v2 a les 10 i al final; partides antigues, cada 5
   if (fet || S.i % (S.v === 2 ? 10 : 5) === 0) salaRef(S.codi).collection("jugadors").doc(S.me.id).update(fet ? { resp: S.resp, fet: true } : { resp: S.resp })
+    .then(() => { if (fet && S.v === 2 && S.jugadors.filter(j => j.fet && j.id !== S.me.id).length === 1) compta("acabades"); })
     .catch(err => { const me = S.jugadors.find(j => j.id === S.me.id); if (!(me && me.fet)) avisa(err); });
   setTimeout(() => { if (fet) render(); else renderCards(); }, 230);
 }
@@ -1178,7 +1282,7 @@ function sim(a, b) {
   return { n, pct: n ? Math.round(100 * same / n) : 0, likes };
 }
 function calc() {
-  const P = S.jugadors.filter(j => j.resp && j.resp.length >= 3);
+  const P = S.jugadors.filter(j => (S.v !== 2 || j.fet) && j.resp && j.resp.length >= 3);
   const pairs = [];
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
     const s = sim(P[i], P[j]); if (s.n >= 3) pairs.push({ a: P[i], b: P[j], ...s });
