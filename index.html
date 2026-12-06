@@ -606,6 +606,10 @@ const I18N = {
     playat: "Juga-hi a afins.app", sharetxt: (a, b, p) => `🍷 Ànimes bessones: ${a} i ${b} (${p}%)\n`, playit: "Juga-hi",
     preparing: "Preparant la imatge…", saved: "Imatge desada: ara ja la pots enviar al grup.", copiedsum: "Resum copiat: enganxa'l al grup.",
     sharefail: "No s'ha pogut compartir des d'aquí. Fes una captura de pantalla.",
+    world: "Tu contra tothom", worldfew: "Encara hi ha poques respostes per comparar-te amb la resta de jugadors. Torna-hi d'aquí a uns dies!",
+    worldrare: (p, c, si) => `Només el ${p}% de la gent diu que ${si ? "sí" : "no"} a ${c}, com tu. 🦄`,
+    worldcommon: (p, c, si) => `Com el ${p}% de la gent, dius que ${si ? "sí" : "no"} a ${c}.`,
+    worldmaj: (k, n) => `Coincideixes amb la majoria en ${k} de ${n} cartes.`,
     yourtwin: "La teva ànima bessona", bothlist: s => `Us agrada a tots dos: ${s}.`, youropp: "El teu polo oposat", whole: "Amb tota la taula",
     taphint: "Toca un nom per veure en què coincidiu i en què xoqueu.", notenough: "Encara no hi ha prou respostes per comparar.",
     notyou: "No vas arribar a respondre prou targetes per sortir als resultats.",
@@ -654,6 +658,10 @@ const I18N = {
     playat: "Juega en afins.app", sharetxt: (a, b, p) => `🍷 Almas gemelas: ${a} y ${b} (${p}%)\n`, playit: "Juega",
     preparing: "Preparando la imagen…", saved: "Imagen guardada: ya puedes enviarla al grupo.", copiedsum: "Resumen copiado: pégalo en el grupo.",
     sharefail: "No se ha podido compartir desde aquí. Haz una captura de pantalla.",
+    world: "Tú contra todos", worldfew: "Todavía hay pocas respuestas para compararte con el resto de jugadores. ¡Vuelve en unos días!",
+    worldrare: (p, c, si) => `Solo el ${p}% de la gente dice que ${si ? "sí" : "no"} a ${c}, como tú. 🦄`,
+    worldcommon: (p, c, si) => `Como el ${p}% de la gente, dices que ${si ? "sí" : "no"} a ${c}.`,
+    worldmaj: (k, n) => `Coincides con la mayoría en ${k} de ${n} cartas.`,
     yourtwin: "Tu alma gemela", bothlist: s => `Os gusta a los dos: ${s}.`, youropp: "Tu polo opuesto", whole: "Con toda la mesa",
     taphint: "Toca un nombre para ver en qué coincidís y en qué chocáis.", notenough: "Todavía no hay suficientes respuestas para comparar.",
     notyou: "No llegaste a responder suficientes tarjetas para salir en los resultados.",
@@ -702,6 +710,10 @@ const I18N = {
     playat: "Play at afins.app", sharetxt: (a, b, p) => `🍷 Soulmates: ${a} & ${b} (${p}%)\n`, playit: "Play",
     preparing: "Preparing the image…", saved: "Image saved: now send it to the group.", copiedsum: "Summary copied: paste it in the group.",
     sharefail: "Couldn't share from here. Take a screenshot instead.",
+    world: "You vs everyone", worldfew: "There aren't enough answers yet to compare you with everyone else. Check back in a few days!",
+    worldrare: (p, c, si) => `Only ${p}% of people say ${si ? "yes" : "no"} to ${c}, like you. 🦄`,
+    worldcommon: (p, c, si) => `Like ${p}% of people, you say ${si ? "yes" : "no"} to ${c}.`,
+    worldmaj: (k, n) => `You agree with the majority on ${k} of ${n} cards.`,
     yourtwin: "Your soulmate", bothlist: s => `You both like: ${s}.`, youropp: "Your polar opposite", whole: "With the whole table",
     taphint: "Tap a name to see where you agree and where you clash.", notenough: "Not enough answers to compare yet.",
     notyou: "You didn't answer enough cards to appear in the results.",
@@ -1260,7 +1272,7 @@ function vota(v) {
   try { localStorage.setItem("afins-r-" + S.codi, S.resp); } catch (e) {}
   // al servidor: v2 a les 10 i al final; partides antigues, cada 5
   if (fet || S.i % (S.v === 2 ? 10 : 5) === 0) salaRef(S.codi).collection("jugadors").doc(S.me.id).update(fet ? { resp: S.resp, fet: true } : { resp: S.resp })
-    .then(() => { if (fet && S.v === 2 && S.jugadors.filter(j => j.fet && j.id !== S.me.id).length === 1) compta("acabades"); })
+    .then(() => { if (fet && S.v === 2) { enviaGlobal(); if (S.jugadors.filter(j => j.fet && j.id !== S.me.id).length === 1) compta("acabades"); } })
     .catch(err => { const me = S.jugadors.find(j => j.id === S.me.id); if (!(me && me.fet)) avisa(err); });
   setTimeout(() => { if (fet) render(); else renderCards(); }, 230);
 }
@@ -1307,7 +1319,54 @@ function calc() {
 }
 const nomCarta = idx => cartaOf(S.sala.cartes[idx]);
 // en català i castellà es posa en minúscula dins la frase (llevat de noms propis); en anglès es deixa tal qual
-function shared(likes) { return likes.slice(0, 3).map(i => { const c = nomCarta(i), low = LANG !== "en" && !c.prop && !/^\S[A-Z]/.test(c.nm); return `${c.em} ${esc(low ? c.nm.charAt(0).toLowerCase() + c.nm.slice(1) : c.nm)}`; }).join(", "); }
+function nomMin(i) { const c = nomCarta(i), low = LANG !== "en" && !c.prop && !/^\S[A-Z]/.test(c.nm); return `${c.em} ${esc(low ? c.nm.charAt(0).toLowerCase() + c.nm.slice(1) : c.nm)}`; }
+function shared(likes) { return likes.slice(0, 3).map(nomMin).join(", "); }
+
+/* ------------------ Tu contra tothom ------------------ */
+// Per a cada carta es compta quanta gent hi ha dit si o no, sense saber qui (global/{tema~index})
+const MIN_GLOBAL = 8;
+const idGlobal = ref => { const [k, i] = typeof ref === "number" ? [S.sala.deck, ref] : String(ref).split(":"); return DECKS[k] && k !== "propies" ? `${k}~${+i}` : null; };
+function enviaGlobal() {
+  if (S.v !== 2 || !db) return;
+  const clau = "afins-g-" + S.codi;
+  try { if (localStorage.getItem(clau)) return; localStorage.setItem(clau, "1"); } catch (e) {}
+  const b = db.batch(); let n = 0;
+  S.sala.cartes.forEach((ref, i) => {
+    const r = S.resp[i], id = idGlobal(ref);
+    if (id && (r === "1" || r === "0")) { b.set(db.collection("global").doc(id), { [r === "1" ? "si" : "no"]: firebase.firestore.FieldValue.increment(1) }, { merge: true }); n++; }
+  });
+  if (n) b.commit().then(() => carregaGlobal(true)).catch(() => {});
+}
+function carregaGlobal(forca) {
+  if (S.carregantGlobal) { if (forca) S.recarregaGlobal = true; return; }
+  if (!db || !S.sala || !S.sala.cartes || (S.global && !forca)) return;
+  S.carregantGlobal = true;
+  const ids = [...new Set(S.sala.cartes.map(idGlobal).filter(Boolean))];
+  Promise.all(ids.map(id => db.collection("global").doc(id).get())).then(ds => {
+    S.global = {}; ds.forEach(d => { if (d.exists) S.global[d.id] = d.data(); });
+    S.carregantGlobal = false;
+    if (S.recarregaGlobal) { S.recarregaGlobal = false; return carregaGlobal(true); }
+    render();
+  }).catch(() => { S.carregantGlobal = false; });
+}
+function blocTothom(me) {
+  if (S.v !== 2 || !me || !S.global) return "";
+  const items = [];
+  me.resp.split("").forEach((r, i) => {
+    if (r !== "1" && r !== "0") return;
+    const g = S.global[idGlobal(S.sala.cartes[i])]; if (!g) return;
+    const si = g.si || 0, no = g.no || 0, n = si + no; if (n < MIN_GLOBAL) return;
+    const igual = r === "1" ? si : no;
+    items.push({ i, si: r === "1", pct: Math.round(100 * igual / n), maj: igual * 2 >= n });
+  });
+  if (items.length < 3) return `<div class="block"><h3>${t("world")}</h3><p class="why">${t("worldfew")}</p></div>`;
+  const rar = items.slice().sort((a, b) => a.pct - b.pct)[0], com = items.slice().sort((a, b) => b.pct - a.pct)[0];
+  let h = `<div class="block"><h3>${t("world")}</h3>`;
+  if (rar.pct < 50) h += `<p class="why">${t("worldrare", rar.pct, nomMin(rar.i), rar.si)}</p>`;
+  h += `<p class="why">${t("worldcommon", com.pct, nomMin(com.i), com.si)}</p>`;
+  h += `<p class="why">${t("worldmaj", items.filter(x => x.maj).length, items.length)}</p></div>`;
+  return h;
+}
 
 /* Detall d'una parella: en què coincideixen i en què xoquen */
 function detallParella(idA, idB) {
@@ -1425,6 +1484,7 @@ function renderRes() {
       tu += `<div class="block"><h3>${t("whole")}</h3><p class="tap-hint">${t("taphint")}</p><div class="rows">${mine.map(m => `<div class="row" data-pair="${me.id}|${m.o.id}"><span>${esc(m.o.nom)}</span><span>${m.pct}%</span><div class="track"><i style="width:${m.pct}%"></i></div></div>`).join("")}</div></div>`;
     } else tu = `<div class="block"><p class="why">${t("notenough")}</p></div>`;
   } else tu = `<div class="block"><p class="why">${t("notyou")}</p></div>`;
+  if (S.v === 2 && me) { carregaGlobal(); tu += blocTothom(me); }
   $("resTu").innerHTML = tu;
   // Taula
   let tb = "";
