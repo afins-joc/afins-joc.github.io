@@ -85,10 +85,11 @@ service cloud.firestore {
       let d = request.resource.data;
       return autenticat()
         && d.keys().hasAll(['v', 'deck', 'estat', 'creada', 'host', 'n', 'caduca'])
-        && d.keys().hasOnly(['v', 'deck', 'estat', 'creada', 'host', 'n', 'caduca'])
+        && d.keys().hasOnly(['v', 'deck', 'estat', 'creada', 'inici', 'host', 'n', 'caduca'])
         && d.v == 2
         && d.deck is string && d.deck.matches('[a-z]{2,16}')
-        && d.estat == 'espera'
+        && ((d.estat == 'espera' && !('inici' in d))                          // amb sala d'espera (versio anterior)
+            || (d.estat == 'jugant' && ('inici' in d) && d.inici == request.time))  // pel grup: ja en joc
         && d.creada == request.time
         && d.host == request.auth.uid
         && d.n is int && d.n >= 8 && d.n <= 20
@@ -138,8 +139,8 @@ service cloud.firestore {
       let d = request.resource.data;
       return autenticat() && request.auth.uid == uid
         && versio(s) == 2
-        && (s.estat == 'espera'
-            || (s.estat == 'jugant' && request.time < s.inici + duration.value(10, 'm')))
+        && s.estat in ['espera', 'jugant']
+        && request.time < s.creada + duration.value(48, 'h')       // oberta 48 hores
         && d.keys().hasAll(['nom', 'resp', 'fet', 't', 'caduca'])
         && d.keys().hasOnly(['nom', 'resp', 'fet', 't', 'caduca'])
         && d.nom is string && d.nom.matches(reNom()) && d.nom.trim().size() > 0
@@ -225,9 +226,10 @@ service cloud.firestore {
       let vell = resource == null ? {} : resource.data;
       return autenticat()
         && id.matches(avui() + '_[0-9]')
-        && d.keys().hasOnly(['visites', 'convits', 'creades', 'jugadors', 'acabades', 'compartides'])
+        && d.keys().hasOnly(['visites', 'convits', 'creades', 'jugadors', 'acabades', 'compartides', 'invitacions', 'avisos'])
         && pas('visites') && pas('convits') && pas('creades')
         && pas('jugadors') && pas('acabades') && pas('compartides')
+        && pas('invitacions') && pas('avisos')
         && d.diff(vell).affectedKeys().size() == 1;
     }
     match /estadistiques/{id} {
